@@ -247,6 +247,8 @@
     document.getElementById('txMessage').textContent='';
   }
 
+  window.resetTransactionEditor=resetTransactionEditor;
+
   async function loadTransactions() {
     const body=document.getElementById('transactionsBody');
     if(!body||!activeUserId)return;
