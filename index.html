@@ -626,6 +626,7 @@ function buildColGrid(){
 function toggleCol(idx, show){
   if(show) hiddenCols.delete(idx);
   else hiddenCols.add(idx);
+  saveColumnPreferences();
   applyColVisibility();
 }
 
@@ -651,6 +652,7 @@ function setAllCols(show){
     COL_DEFS.forEach(c => { if(!c.locked) hiddenCols.add(c.idx); });
   }
   buildColGrid();
+  saveColumnPreferences();
   applyColVisibility();
 }
 
