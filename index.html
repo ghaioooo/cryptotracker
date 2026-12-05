@@ -817,7 +817,7 @@ function render(){
     const allocation=tv>0&&c.val!=null?c.val/tv*100:0,fc=flash(c.id,c.price);
     out+=`<tr>
       <td><div class="ccell"><a href="${cmcLink(c.sym)}" target="_blank" rel="noopener" class="clogo-link"><img class="clogo" src="${cmcLogo(c.sym)}" alt="${c.sym}"></a><span class="cname" style="color:${c.color}">${c.sym}</span></div></td>
-      <td class="mono m">${c.qty.toLocaleString('en-US',{maximumFractionDigits:5})}</td>
+      <td class="mono m">${c.qty.toLocaleString('en-US',{maximumFractionDigits:12})}</td>
       <td class="mono">${usd(c.inv,2)}</td><td class="mono m">${usd(c.avg)}</td>
       <td class="mono ${fc}" style="color:var(--c);font-weight:700;font-size:12px">${usd(c.price)}</td>
       <td class="mono b">${c.val!=null?usd(c.val,2):'—'}</td>
