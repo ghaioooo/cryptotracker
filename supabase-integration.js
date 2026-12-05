@@ -204,6 +204,17 @@
     updateCoinSuggestions();
   }
 
+  // Escape untrusted text before inserting it into transaction history HTML.
+  function safe(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, char => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[char]);
+  }
+
   async function loadTransactions() {
     const body=document.getElementById('transactionsBody');
     if(!body||!activeUserId)return;
