@@ -796,88 +796,44 @@ function render(){
   if(sortCol>=0){
     const keys=['sym','qty','inv','avg','price','val','pl','plPct','ch24','allocation','sector'];
     const k=keys[sortCol];
-    data.sort((a,b)=>{
-      let av=a[k]??-Infinity,bv=b[k]??-Infinity;
-      if(typeof av==='string') av=av.toLowerCase();
-      if(typeof bv==='string') bv=bv.toLowerCase();
-      if(av===bv) return 0;
-      const result=av>bv?1:-1;
-      return sortAsc?result:-result;
-    });
+    data.sort((a,b)=>{let av=a[k]??-Infinity,bv=b[k]??-Infinity;if(typeof av==='string')av=av.toLowerCase();if(typeof bv==='string')bv=bv.toLowerCase();return av===bv?0:(sortAsc?(av>bv?1:-1):(av>bv?-1:1));});
   }
-  const tv=data.reduce((s,c)=>s+(c.val||0),0);
-  const ti=data.reduce((s,c)=>s+c.inv,0);
+  const tv=data.reduce((s,c)=>s+(c.val||0),0),ti=data.reduce((s,c)=>s+c.inv,0);
   const tp=tv-ti,tc=ti>0?tp/ti*100:0;
-  const wins=data.filter(c=>c.pl!=null&&c.pl>0).length;
-  const loss=data.filter(c=>c.pl!=null&&c.pl<0).length;
-
+  const wins=data.filter(c=>c.pl!=null&&c.pl>0).length,loss=data.filter(c=>c.pl!=null&&c.pl<0).length;
   document.getElementById('sInv').textContent=usd(ti,2);
   document.getElementById('sVal').textContent=pricesLoaded?usd(tv,2):'—';
-  const plEl=document.getElementById('sPL');
-  plEl.textContent=pricesLoaded?usd(tp,2):'—';
-  plEl.className='stat-v '+(tp>=0?'g':'r');
-  const chEl=document.getElementById('sChg');
-  chEl.textContent=pricesLoaded?pct(tc):'—';
-  chEl.className='stat-v '+(tc>=0?'g':'r');
-  document.getElementById('sW').textContent=pricesLoaded?wins:'—';
-  document.getElementById('sL').textContent=pricesLoaded?loss:'—';
-  document.getElementById('sC').textContent=data.length;
-
+  const plEl=document.getElementById('sPL');plEl.textContent=pricesLoaded?usd(tp,2):'—';plEl.className='stat-v '+(tp>=0?'g':'r');
+  const chEl=document.getElementById('sChg');chEl.textContent=pricesLoaded?pct(tc):'—';chEl.className='stat-v '+(tc>=0?'g':'r');
+  document.getElementById('sW').textContent=pricesLoaded?wins:'—';document.getElementById('sL').textContent=pricesLoaded?loss:'—';document.getElementById('sC').textContent=data.length;
   const secCls=s=>({L1:'bb',L2:'bp',AI:'bb',Oracle:'by',Oracel:'by',Gaming:'bo',RAW:'bg'})[s]||'bw';
-  const rCls=r=>r==='Low Risk'?'g':r==='High Risk'?'r':'y';
-  const sCls=s=>s<=1.5?'pl':s<=3?'pm':'ph';
   const flash=(id,p)=>{const pr=prevLp[id];if(!pr||p==null)return '';return p>pr.p?'pf-up':p<pr.p?'pf-dn':'';};
-
-  let html='';
+  let out='';
   data.forEach(c=>{
-    const fc=flash(c.id,c.price);
-    const curAlloc=tv>0&&c.val!=null?c.val/tv:c.cap;
-    const dev=tv>0&&c.val!=null?curAlloc-c.cap:null;
-    const devStr=dev!=null?pct(dev*100):'-';
-    const devCls=dev!=null?(dev>0.005?'g':dev<-0.005?'r':'m'):'m';
-    const tsHigh=c.ts>1e10;
-    html+=`<tr>
-      <td><div class="ccell">
-        <a href="${cmcLink(c.sym)}" target="_blank" rel="noopener" class="clogo-link" title="افتح ${c.sym} على CoinMarketCap">
-          <img class="clogo" src="${cmcLogo(c.sym)}" alt="${c.sym}">
-        </a>
-        <span class="cname" style="color:${c.color}">${c.sym}</span>
-      </div></td>
+    const allocation=tv>0&&c.val!=null?c.val/tv*100:0,fc=flash(c.id,c.price);
+    out+=`<tr>
+      <td><div class="ccell"><a href="${cmcLink(c.sym)}" target="_blank" rel="noopener" class="clogo-link"><img class="clogo" src="${cmcLogo(c.sym)}" alt="${c.sym}"></a><span class="cname" style="color:${c.color}">${c.sym}</span></div></td>
       <td class="mono m">${c.qty.toLocaleString('en-US',{maximumFractionDigits:5})}</td>
-      <td class="mono">${usd(c.inv,2)}</td>
-      <td class="mono m">${usd(c.avg)}</td>
+      <td class="mono">${usd(c.inv,2)}</td><td class="mono m">${usd(c.avg)}</td>
       <td class="mono ${fc}" style="color:var(--c);font-weight:700;font-size:12px">${usd(c.price)}</td>
       <td class="mono b">${c.val!=null?usd(c.val,2):'—'}</td>
       <td>${c.pl!=null?`<span class="badge ${c.pl>=0?'bg':'br'}">${usd(c.pl,2)}</span>`:'—'}</td>
-      <td>${c.plPct!=null?`<span class="badge ${c.plPct>=0?'bg':'br'}">${c.plPct<0?'-':''}${Math.abs(c.plPct).toFixed(2)} %</span>`:'—'}</td>
+      <td>${c.plPct!=null?`<span class="badge ${c.plPct>=0?'bg':'br'}">${Math.abs(c.plPct).toFixed(2)} %</span>`:'—'}</td>
       <td>${c.ch24!=null?`<span class="badge ${c.ch24>=0?'bg':'br'}">${pct(c.ch24)}</span>`:'—'}</td>
-      <td class="mono m">${usd(c.sell)}</td>
-      <td class="mono ${c.xSell!=null?(c.xSell>=1?'p':'r'):'m'}">${c.xSell!=null?c.xSell.toFixed(2)+'x':'—'}</td>
-      <td><div class="bar-w"><span class="mono b" style="font-size:10px">${Math.abs(c.cap*100).toFixed(1)}%${(c.cap*100)<0?'-':''}</span><div class="bar-bg"><div class="bar-f" style="width:${Math.min(c.cap*400,100)}%;background:linear-gradient(90deg,#4d9fff,#9d6fff)"></div></div></div></td>
-      <td><div class="bar-w"><span class="mono g" style="font-size:10px">${Math.abs(curAlloc*100).toFixed(1)}%${(curAlloc*100)<0?'-':''}</span></div></td>
-      <td class="mono ${devCls}">${devStr}</td>
-      <td class="mono m" style="font-size:10px">${cmp(c.mc)}</td>
-      <td class="${tsHigh?'badge br':'mono m'}" style="font-size:10px">${cmpTs(c.ts)}</td>
-      <td class="mono m" style="font-size:10px">${cmp(c.fdv)}</td>
-      <td class="mono ${c.sup<0.6?'r':c.sup<0.8?'y':'g'}" style="font-size:10px">${Math.abs(c.sup*100).toFixed(1)}%${(c.sup*100)<0?'-':''}</td>
-      <td class="mono m" style="font-size:10px">${cmp(c.mst)}</td>
-      <td><span class="badge ${secCls(c.sector)}">${c.sector}</span></td>
-      <td class="${rCls(c.risk)}" style="font-size:11px;font-weight:700">${c.risk}</td>
-      <td><span class="pill ${sCls(c.score)}">${c.score.toFixed(2)}</span></td>
+      <td class="mono g">${allocation.toFixed(2)}%</td>
+      <td><span class="badge ${secCls(c.sector)}">${c.sector||'—'}</span></td>
     </tr>`;
   });
-  document.getElementById('tbody').innerHTML=html;
+  document.getElementById('tbody').innerHTML=out;
   document.getElementById('tfoot').innerHTML=pricesLoaded?`<tr>
     <td style="text-align:right;padding-right:14px;color:var(--c);font-weight:700">المجموع (${data.length})</td>
-    <td colspan="2" style="color:var(--txt);font-weight:700">${usd(ti,2)}</td>
-    <td>—</td><td style="color:var(--g);font-weight:700">✓ LIVE</td>
-    <td style="color:var(--c);font-weight:700">${usd(tv,2)}</td>
+    <td colspan="2" style="color:var(--txt);font-weight:700">${usd(ti,2)}</td><td>—</td>
+    <td style="color:var(--g);font-weight:700">✓ LIVE</td><td style="color:var(--c);font-weight:700">${usd(tv,2)}</td>
     <td style="color:${tp>=0?'var(--g)':'var(--r)'};font-weight:700">${usd(tp,2)}</td>
-    <td style="color:${tc>=0?'var(--g)':'var(--r)'};font-weight:700">${pct(tc)}</td>
-    <td colspan="14">—</td>
+    <td style="color:${tc>=0?'var(--g)':'var(--r)'};font-weight:700">${pct(tc)}</td><td colspan="3">—</td>
   </tr>`:'';
   applyColVisibility();
-  if(document.getElementById('chartsSection').classList.contains('show')) initCharts();
+  if(document.getElementById('chartsSection').classList.contains('show'))initCharts();
   updateAdvancedStats();
 }
 
