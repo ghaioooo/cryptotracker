@@ -191,7 +191,7 @@
     coins = nextCoins;
     if (!coins.length) {
       document.getElementById('tbody').innerHTML =
-        '<tr class="sk"><td colspan="22">لا توجد صفقات بعد. أضف أول صفقة من صفحة الصفقات عند تفعيلها.</td></tr>';
+        '<tr class="sk"><td colspan="11">لا توجد صفقات بعد. أضف أول صفقة من صفحة الصفقات عند تفعيلها.</td></tr>';
       document.getElementById('srcLabel').textContent = 'Supabase · لا توجد صفقات';
       setStatus('ok', 'تم الاتصال بقاعدة البيانات، ولا توجد صفقات لهذا الحساب.');
       return;
