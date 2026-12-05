@@ -165,7 +165,7 @@
     body.innerHTML=(data||[]).map(tx=>{
       const date=tx.executed_at?new Date(tx.executed_at).toLocaleDateString('en-CA'):'رصيد افتتاحي';
       const side=tx.side==='buy'?'شراء':'بيع';
-      return `<tr><td>${date}</td><td>${side}</td><td>${tx.symbol}</td><td>${Number(tx.price_usdt).toFixed(8)}</td><td>${Number(tx.quantity).toLocaleString('en-US',{maximumFractionDigits:8})}</td><td>${Number(tx.gross_usdt).toFixed(2)}</td><td>${Number(tx.fee_usdt||0).toFixed(4)}</td><td>${tx.notes||''}</td></tr>`;
+      return `<tr><td>${date}</td><td>${side}</td><td>${safe(tx.symbol)}</td><td>${Number(tx.price_usdt).toFixed(8)}</td><td>${Number(tx.quantity).toLocaleString('en-US',{maximumFractionDigits:8})}</td><td>${Number(tx.gross_usdt).toFixed(2)}</td><td>${Number(tx.fee_usdt||0).toFixed(4)}</td><td>${safe(tx.notes||'')}</td></tr>`;
     }).join('')||'<tr><td colspan="8">لا توجد صفقات.</td></tr>';
   }
   async function saveTransaction(event) {
@@ -175,7 +175,7 @@
     const date=document.getElementById('txDate').value,price=Number(document.getElementById('txPrice').value);
     const quantity=Number(document.getElementById('txQuantity').value),fee=Number(document.getElementById('txFee').value||0);
     const notes=document.getElementById('txNotes').value.trim();
-    if(!activeUserId||!date||!symbol||!(price>0)||!(quantity>0)||fee<0){msg.textContent='تحقق من القيم المدخلة';return;}
+    if(!activeUserId||!date||! /^[A-Z0-9]{1,20}$/.test(symbol)||!(price>0)||!(quantity>0)||fee<0){msg.textContent='تحقق من القيم المدخلة';return;}
     if(date<'2026-12-05'){msg.textContent='تاريخ الصفقة يجب أن يكون 5 ديسمبر 2026 أو بعده';return;}
     if(side==='sell'){const holding=coins.find(c=>c.sym===symbol);if(!holding||quantity>holding.qty+1e-10){msg.textContent='كمية البيع تتجاوز الرصيد المتاح';return;}}
     button.disabled=true;msg.textContent='جارٍ الحفظ...';
