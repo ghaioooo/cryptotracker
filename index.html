@@ -999,22 +999,14 @@ function generatePerformanceReport(){
 
 function generateAllocationReport(){
   const data=getFiltered();
-  const tv=data.reduce((s,c)=>s+(c.val||0),0);
-  const bySector={};
-  
-  data.forEach(c=>{
-    const sector=c.sector||'—';
-    bySector[sector]=(bySector[sector]||0)+((c.val||0)/tv*100);
+  const total=data.reduce((s,c)=>s+(c.val||0),0);
+  const sectors={};
+  data.forEach(c=>{const key=c.sector||'—';sectors[key]=(sectors[key]||0)+(total>0?(c.val||0)/total*100:0);});
+  let out='<div><div class="report-item"><div class="report-item-label">التوزيع حسب القطاع</div></div>';
+  Object.entries(sectors).sort((a,b)=>b[1]-a[1]).forEach(([name,pct])=>{
+    out+=`<div class="report-item" style="padding-left:20px"><div class="report-item-label">${name}</div><div class="report-item-value">${pct.toFixed(1)}%</div></div>`;
   });
-  
-    html+=`<div class="report-item" style="padding-left:20px"><div class="report-item-label">${risk}</div><div class="report-item-value">${Math.abs(pct).toFixed(1)}%${pct<0?'-':''}</div></div>`;
-  });
-  html+='<div class="report-item" style="margin-top:12px"><div class="report-item-label">🏘️ التوزيع حسب القطاع</div></div>';
-  Object.entries(bySector).sort((a,b)=>b[1]-a[1]).forEach(([sector,pct])=>{
-    html+=`<div class="report-item" style="padding-left:20px"><div class="report-item-label">${sector}</div><div class="report-item-value">${Math.abs(pct).toFixed(1)}%${pct<0?'-':''}</div></div>`;
-  });
-  html+='</div>';
-  document.getElementById('reportContent').innerHTML=html;
+  document.getElementById('reportContent').innerHTML=out+'</div>';
 }
 
 function generateAnalysisReport(){
