@@ -713,11 +713,12 @@ const cmpTs=n=>{
 };
 
 function rowCalc(c){
-  const live=lp[c.id];  // c.id = e.g. BTCUSDT
+  const live=lp[c.id];
   const price=live?live.p:null, ch24=live?live.ch:null;
   const val=price!=null?c.qty*price:null;
   const pl=val!=null?val-c.inv:null;
   const plPct=pl!=null&&c.inv>0?(pl/c.inv*100):null;
+  return {...c,price,ch24,val,pl,plPct};
 }
 
 function buildSectorFilters(){
