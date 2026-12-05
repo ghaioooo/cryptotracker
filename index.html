@@ -855,6 +855,17 @@ function srt(col){
   });
   render();
 }
+function toggleTransactions(){
+  const panel=document.getElementById('transactionsPanel');
+  const show=panel.style.display==='none'||!panel.style.display;
+  panel.style.display=show?'block':'none';
+  document.querySelector('.ctrl').style.display=show?'none':'flex';
+  document.querySelector('.twrap').style.display=show?'none':'block';
+  document.getElementById('chartsSection').style.display=show?'none':'';
+  document.getElementById('reportsSection').style.display='none';
+  if(show&&window.loadTransactions)window.loadTransactions().catch(err=>{document.getElementById('transactionsBody').innerHTML='<tr><td colspan="8">'+err.message+'</td></tr>';});
+}
+
 function sf(f,btn){
   filt=f;
   document.querySelectorAll('.fb').forEach(b=>b.classList.remove('on'));
