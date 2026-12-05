@@ -215,33 +215,124 @@
     })[char]);
   }
 
+  let editingTransactionId = null;
+
+  function transactionPayloadFromForm() {
+    const side=document.getElementById('txSide').value;
+    const symbol=document.getElementById('txSymbol').value.trim().toUpperCase();
+    const date=document.getElementById('txDate').value;
+    const price=Number(document.getElementById('txPrice').value);
+    const quantity=Number(document.getElementById('txQuantity').value);
+    const fee=Number(document.getElementById('txFee').value||0);
+    const notes=document.getElementById('txNotes').value.trim();
+    if(!activeUserId||!date||! /^[A-Z0-9]{1,20}$/.test(symbol)||!(price>0)||!(quantity>0)||fee<0) {
+      throw new Error('تحقق من القيم المدخلة');
+    }
+    if(date<'2026-12-05') throw new Error('تاريخ الصفقة يجب أن يكون 5 ديسمبر 2026 أو بعده');
+    return {
+      symbol, coin_id:(typeof BN!=='undefined'?BN[symbol]:null), side,
+      executed_at:new Date(date+'T12:00:00').toISOString(),
+      price_usdt:price, quantity, fee_amount:fee, fee_asset:'USDT',
+      fee_usdt:fee, notes
+    };
+  }
+
+  function resetTransactionEditor() {
+    editingTransactionId = null;
+    const form=document.getElementById('transactionForm');
+    form.reset();
+    document.getElementById('txFee').value='0';
+    document.getElementById('txSubmit').textContent='حفظ الصفقة';
+    document.getElementById('txCancelEdit').style.display='none';
+    document.getElementById('txMessage').textContent='';
+  }
+
   async function loadTransactions() {
     const body=document.getElementById('transactionsBody');
     if(!body||!activeUserId)return;
     const {data,error}=await db.from('portfolio_transactions').select('*').eq('user_id',activeUserId).order('executed_at',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false});
     if(error)throw error;
     body.innerHTML=(data||[]).map(tx=>{
+      const isOpening=String(tx.notes||'').startsWith('Imported from crypto plan 2026');
       const date=tx.executed_at?new Date(tx.executed_at).toLocaleDateString('en-CA'):'رصيد افتتاحي';
       const side=tx.side==='buy'?'شراء':'بيع';
-      return `<tr><td>${date}</td><td>${side}</td><td>${safe(tx.symbol)}</td><td>${Number(tx.price_usdt).toFixed(8)}</td><td>${Number(tx.quantity).toLocaleString('en-US',{maximumFractionDigits:8})}</td><td>${Number(tx.gross_usdt).toFixed(2)}</td><td>${Number(tx.fee_usdt||0).toFixed(4)}</td><td>${safe(tx.notes||'')}</td></tr>`;
-    }).join('')||'<tr><td colspan="8">لا توجد صفقات.</td></tr>';
+      const actions=isOpening
+        ? '<span title="صفقة رصيد افتتاحي مستورد؛ لا يمكن تعديلها من هذه الواجهة" style="color:var(--mut)">رصيد افتتاحي</span>'
+        : `<button type="button" class="btn btn-file" style="padding:5px 8px" onclick="editTransaction('${tx.id}')">تعديل</button> <button type="button" class="btn" style="padding:5px 8px;background:rgba(255,77,109,.12);color:var(--r)" onclick="deleteTransaction('${tx.id}')">حذف</button>`;
+      return `<tr><td>${date}</td><td>${side}</td><td>${safe(tx.symbol)}</td><td>${Number(tx.price_usdt).toFixed(8)}</td><td>${Number(tx.quantity).toLocaleString('en-US',{maximumFractionDigits:8})}</td><td>${Number(tx.gross_usdt).toFixed(2)}</td><td>${Number(tx.fee_usdt||0).toFixed(4)}</td><td>${safe(tx.notes||'')}</td><td>${actions}</td></tr>`;
+    }).join('')||'<tr><td colspan="9">لا توجد صفقات.</td></tr>';
   }
+
+  async function editTransaction(id) {
+    const {data:tx,error}=await db.from('portfolio_transactions').select('*').eq('id',id).eq('user_id',activeUserId).single();
+    if(error){setStatus('err','تعذّر فتح الصفقة: '+error.message);return;}
+    if(String(tx.notes||'').startsWith('Imported from crypto plan 2026')) {
+      setStatus('err','صفقات الرصيد الافتتاحي المستوردة محمية من التعديل والحذف');return;
+    }
+    editingTransactionId=id;
+    document.getElementById('txSide').value=tx.side;
+    document.getElementById('txSymbol').value=tx.symbol;
+    document.getElementById('txDate').value=tx.executed_at?new Date(tx.executed_at).toLocaleDateString('en-CA'):'';
+    document.getElementById('txPrice').value=tx.price_usdt;
+    document.getElementById('txQuantity').value=tx.quantity;
+    document.getElementById('txFee').value=tx.fee_usdt||0;
+    document.getElementById('txNotes').value=tx.notes||'';
+    document.getElementById('txSubmit').textContent='حفظ التعديلات';
+    document.getElementById('txCancelEdit').style.display='inline-flex';
+    document.getElementById('txMessage').textContent='تعديل الصفقة المحددة — سيتم فحص أثرها على كامل سجل العملة';
+    updateCoinSuggestions();
+    document.getElementById('transactionForm').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  window.editTransaction=editTransaction;
+
+  async function deleteTransaction(id) {
+    if(!confirm('هل أنت متأكد من حذف هذه الصفقة؟ سيتم إعادة احتساب رصيد العملة ومتوسط التكلفة والأرباح.')) return;
+    const {data:all,error:fetchError}=await db.from('portfolio_transactions').select('*').eq('user_id',activeUserId);
+    if(fetchError){setStatus('err','تعذّر فحص سجل الصفقات: '+fetchError.message);return;}
+    const target=all.find(tx=>tx.id===id);
+    if(!target)return;
+    if(String(target.notes||'').startsWith('Imported from crypto plan 2026')) {
+      setStatus('err','صفقات الرصيد الافتتاحي المستوردة محمية من التعديل والحذف');return;
+    }
+    try { derivePortfolio(all.filter(tx=>tx.id!==id),[]); }
+    catch(err){setStatus('err','لا يمكن حذف الصفقة لأن السجل الناتج غير صالح: '+err.message);return;}
+    if(editingTransactionId===id) resetTransactionEditor();
+    const {error}=await db.from('portfolio_transactions').delete().eq('id',id).eq('user_id',activeUserId);
+    if(error){setStatus('err','فشل حذف الصفقة: '+error.message);return;}
+    await refreshAfterTransactionChange('تم حذف الصفقة وإعادة احتساب المحفظة');
+  }
+  window.deleteTransaction=deleteTransaction;
+
+  async function refreshAfterTransactionChange(successMessage) {
+    const {data:userData}=await db.auth.getUser();
+    await loadPortfolio(userData.user);
+    await loadTransactions();
+    document.getElementById('txMessage').textContent=successMessage;
+  }
+
   async function saveTransaction(event) {
     event.preventDefault();
     const button=document.getElementById('txSubmit'),msg=document.getElementById('txMessage');
-    const side=document.getElementById('txSide').value,symbol=document.getElementById('txSymbol').value.trim().toUpperCase();
-    const date=document.getElementById('txDate').value,price=Number(document.getElementById('txPrice').value);
-    const quantity=Number(document.getElementById('txQuantity').value),fee=Number(document.getElementById('txFee').value||0);
-    const notes=document.getElementById('txNotes').value.trim();
-    if(!activeUserId||!date||! /^[A-Z0-9]{1,20}$/.test(symbol)||!(price>0)||!(quantity>0)||fee<0){msg.textContent='تحقق من القيم المدخلة';return;}
-    if(date<'2026-12-05'){msg.textContent='تاريخ الصفقة يجب أن يكون 5 ديسمبر 2026 أو بعده';return;}
-    if(side==='sell'){const holding=coins.find(c=>c.sym===symbol);if(!holding||quantity>holding.qty+1e-10){msg.textContent='كمية البيع تتجاوز الرصيد المتاح';return;}}
-    button.disabled=true;msg.textContent='جارٍ الحفظ...';
-    const {error}=await db.from('portfolio_transactions').insert({user_id:activeUserId,symbol,coin_id:(typeof BN!=='undefined'?BN[symbol]:null),side,executed_at:new Date(date+'T12:00:00').toISOString(),price_usdt:price,quantity,fee_amount:fee,fee_asset:'USDT',fee_usdt:fee,notes});
-    if(error){msg.textContent='فشل الحفظ: '+error.message;button.disabled=false;return;}
-    document.getElementById('transactionForm').reset();document.getElementById('txFee').value='0';
-    try{const {data:userData}=await db.auth.getUser();await loadPortfolio(userData.user);await loadTransactions();msg.textContent='تم حفظ الصفقة';}
-    catch(err){msg.textContent='حُفظت الصفقة لكن تعذّر تحديث العرض: '+err.message;}
+    let payload;
+    try { payload=transactionPayloadFromForm(); }
+    catch(err){msg.textContent=err.message;return;}
+    const {data:all,error:fetchError}=await db.from('portfolio_transactions').select('*').eq('user_id',activeUserId);
+    if(fetchError){msg.textContent='تعذّر التحقق من سجل الصفقات: '+fetchError.message;return;}
+    const candidate=editingTransactionId
+      ? all.map(tx=>tx.id===editingTransactionId?{...tx,...payload}:tx)
+      : [...all,{...payload,id:'__new__',user_id:activeUserId,created_at:new Date().toISOString()}];
+    try { derivePortfolio(candidate,[]); }
+    catch(err){msg.textContent='لا يمكن حفظ العملية لأن سجل الصفقات الناتج غير صالح: '+err.message;return;}
+    button.disabled=true;msg.textContent=editingTransactionId?'جارٍ تحديث الصفقة...':'جارٍ حفظ الصفقة...';
+    const result=editingTransactionId
+      ? await db.from('portfolio_transactions').update(payload).eq('id',editingTransactionId).eq('user_id',activeUserId)
+      : await db.from('portfolio_transactions').insert({user_id:activeUserId,...payload});
+    if(result.error){msg.textContent='فشل الحفظ: '+result.error.message;button.disabled=false;return;}
+    const wasEditing=!!editingTransactionId;
+    resetTransactionEditor();
+    try {
+      await refreshAfterTransactionChange(wasEditing?'تم تعديل الصفقة وإعادة احتساب المحفظة':'تم حفظ الصفقة');
+    } catch(err){msg.textContent='تم الحفظ لكن تعذّر تحديث العرض: '+err.message;}
     button.disabled=false;
   }
   window.saveTransaction=saveTransaction;
