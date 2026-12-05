@@ -2,7 +2,15 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CryptoTracker">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="./icons/bitcoin-192.svg">
+<link rel="apple-touch-icon" href="./icons/bitcoin-192.svg">
 <title>GH Portfolio — Live Dashboard</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -275,6 +283,63 @@ html.light-mode .reports-section{background:rgba(255,255,255,0.7)}
 #transactionsPanel table{min-width:850px}
 #transactionsPanel th,#transactionsPanel td{padding:9px 10px;text-align:center;border-bottom:1px solid var(--bor);font-size:12px}
 .tx-balance{display:block;margin-top:6px;color:var(--c);font-size:11px;line-height:1.5}
+
+/* Mobile dashboard and PWA safe-area support */
+html,body{max-width:100%;overflow-x:hidden}
+button,input,select{touch-action:manipulation}
+@media(max-width:768px){
+  body{font-size:14px;padding-bottom:env(safe-area-inset-bottom)}
+  .hdr{padding:12px 14px 10px}
+  .hdr-row{align-items:flex-start;gap:10px}
+  .brand h1{font-size:17px}
+  .btn-row{width:100%;gap:6px}
+  .btn-row .btn{flex:1;justify-content:center;padding:9px 10px;font-size:11px}
+  #ghUserLabel{display:none}
+  .dropzone{margin:12px;padding:20px 12px}
+  .howto{margin:0 12px 10px;padding:10px}
+  .stats{padding:10px 12px;gap:8px;scroll-snap-type:x proximity}
+  .stat{min-width:138px;padding:9px 11px;scroll-snap-align:start}
+  .stat-v{font-size:16px}
+  .status{padding:9px 12px;font-size:11px}
+  .ctrl{padding:9px 12px;gap:6px}
+  .srch{width:100%;min-width:0;flex:1}
+  .twrap{padding:10px 12px 40px;overscroll-behavior-x:contain}
+  .twrap table{min-width:980px}
+  .twrap thead th,.twrap tbody td{padding:9px 8px}
+  .charts-section{padding:14px 12px}
+  .charts-grid{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}
+  .chart-card{padding:13px}
+  .chart-container{height:230px}
+  .chart-container canvas{max-height:230px}
+  .adv-stats-section{padding:13px 12px}
+  .adv-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .adv-stat-card{padding:10px;min-width:0}
+  .adv-stat-value{font-size:14px;overflow-wrap:anywhere}
+  .alerts-config{padding:0 12px;flex-wrap:wrap}
+  .alerts-section{margin:0 12px 10px;padding:12px}
+  .alerts-modal{right:12px;left:12px;bottom:calc(16px + env(safe-area-inset-bottom));min-width:0}
+  .reports-section{margin:0 12px 10px;padding:13px}
+  .reports-tabs{overflow-x:auto;white-space:nowrap}
+  #transactionsPanel{margin:10px 12px!important;padding:13px!important}
+  #transactionForm{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #transactionForm .tx-label{min-width:0}
+  #transactionForm .tx-label input,#transactionForm .tx-label select{font-size:16px;min-height:42px}
+  #transactionForm button{min-height:42px;justify-content:center}
+  #transactionsPanel>div:last-child{overflow-x:auto;overscroll-behavior-x:contain}
+  #transactionsPanel table{min-width:820px}
+}
+@media(max-width:420px){
+  .brand p{font-size:9px}
+  .btn-row .btn{font-size:10px;padding:8px 7px}
+  .adv-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #transactionForm{grid-template-columns:minmax(0,1fr)!important}
+  #transactionForm .tx-label[style*="grid-column"]{grid-column:1!important}
+  .chart-container{height:210px}
+}
+@media(display-mode:standalone){
+  .hdr{padding-top:calc(12px + env(safe-area-inset-top))}
+}
+
 </style>
 </head>
 <body>
@@ -414,9 +479,9 @@ html.light-mode .reports-section{background:rgba(255,255,255,0.7)}
     <label class="tx-label">نوع العملية<select id="txSide" required><option value="buy">شراء</option><option value="sell">بيع مقابل USDT</option></select></label>
     <label class="tx-label">العملة<input id="txSymbol" required maxlength="20" placeholder="اكتب رمز العملة مثل B..." list="txCoinSuggestions" autocomplete="off"><datalist id="txCoinSuggestions"></datalist><small id="txCoinBalance" class="tx-balance">ابدأ بكتابة اسم العملة لعرض الاقتراحات ورصيدك</small></label>
     <label class="tx-label">التاريخ<input id="txDate" type="date" required min="2026-12-05"></label>
-    <label class="tx-label">سعر التنفيذ USDT<input id="txPrice" type="number" min="0.000000000001" step="any" required></label>
-    <label class="tx-label">الكمية<input id="txQuantity" type="number" min="0.000000000001" step="any" required></label>
-    <label class="tx-label">الرسوم USDT<input id="txFee" type="number" min="0" step="any" value="0"></label>
+    <label class="tx-label">سعر التنفيذ USDT<input id="txPrice" type="text" inputmode="decimal" autocomplete="off" placeholder="مثال: 1,250.50" required></label>
+    <label class="tx-label">الكمية<input id="txQuantity" type="text" inputmode="decimal" autocomplete="off" placeholder="مثال: 1,250.50" required></label>
+    <label class="tx-label">الرسوم USDT<input id="txFee" type="text" inputmode="decimal" autocomplete="off" value="0"></label>
     <label class="tx-label" style="grid-column:1/-1">ملاحظات<input id="txNotes" maxlength="500"></label>
     <button class="btn btn-price" type="submit" id="txSubmit">حفظ الصفقة</button><button class="btn btn-file" type="button" id="txCancelEdit" onclick="resetTransactionEditor()" style="display:none">إلغاء التعديل</button><div id="txMessage" role="status" style="font-size:12px"></div>
   </form>
@@ -1359,5 +1424,12 @@ function drawSectorChart(data){
 </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
   <script src="./supabase-integration.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Service worker registration failed:', error));
+      });
+    }
+  </script>
 </body>
 </html>
