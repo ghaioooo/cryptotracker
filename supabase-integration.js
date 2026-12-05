@@ -112,8 +112,8 @@
 
   function derivePortfolio(transactions, metadataRows) {
     const ordered = [...transactions].sort((a, b) => {
-      const legacyA = /^Excel row \d+/i.test(a.notes || '');
-      const legacyB = /^Excel row \d+/i.test(b.notes || '');
+      const legacyA = String(a.notes || '').startsWith('Imported from crypto plan 2026');
+      const legacyB = String(b.notes || '').startsWith('Imported from crypto plan 2026');
       if (legacyA !== legacyB) return legacyA ? -1 : 1;
       if (legacyA && legacyB) {
         const rowA = Number((a.notes || '').match(/Excel row (\d+)/i)?.[1] || 0);
