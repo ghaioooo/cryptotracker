@@ -674,7 +674,14 @@ async function fetchPrices(){
   btn.disabled=true; ico.className='spin'; ico.textContent='🔄';
   setStatus('wait','📡 جاري جلب الأسعار من Binance...');
   try{
-    const syms=[...new Set(coins.map(c=>c.id).filter(Boolean))];
+    const syms=[...new Set(coins.filter(c=>c.sym!=='USDT').map(c=>c.id).filter(Boolean))];
+    if(!syms.length){
+      pricesLoaded=true;
+      setStatus('ok','لا توجد عملات تحتاج أسعاراً حية؛ تم تقييم USDT بسعر 1.00');
+      render();
+      btn.disabled=false; ico.className=''; ico.textContent='🔄';
+      return;
+    }
     const url='https://api.binance.com/api/v3/ticker/24hr?symbols=['+syms.map(s=>'"'+s+'"').join(',')+']';
     const res=await fetch(url);
     if(!res.ok) throw new Error('Binance: '+res.status);
@@ -721,7 +728,7 @@ const cmpTs=n=>{
 };
 
 function rowCalc(c){
-  const live=lp[c.id];
+  const live=c.sym==='USDT'?{p:1,ch:0}:lp[c.id];
   const price=live?live.p:null, ch24=live?live.ch:null;
   const val=price!=null?c.qty*price:null;
   const pl=val!=null?val-c.inv:null;
