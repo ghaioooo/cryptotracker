@@ -106,6 +106,8 @@
       }
     });
     row.append(userLabel, button);
+    const excelButton = document.querySelector('button[onclick*=\"fileInput\"]');
+    if (excelButton) excelButton.style.display = 'none';
   }
 
   function derivePortfolio(transactions, metadataRows) {
