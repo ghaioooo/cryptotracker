@@ -731,7 +731,6 @@ function onFile(file){
       document.getElementById('priceBtn').disabled=false;
       document.getElementById('srcLabel').textContent=
         `📂 ${file.name} · ${coins.length} عملة · بيانات حية من Binance`;
-      document.getElementById('sC').textContent=coins.length;
       buildSectorFilters();
       setStatus('ok',`✅ تم تحميل ${coins.length} عملة من "${sheetName}" بنجاح`);
 
@@ -894,7 +893,6 @@ function render(){
   document.getElementById('sVal').textContent=pricesLoaded?usd(tv,2):'—';
   const plEl=document.getElementById('sPL');plEl.textContent=pricesLoaded?usd(tp,2):'—';plEl.className='stat-v '+(tp>=0?'g':'r');
   const chEl=document.getElementById('sChg');chEl.textContent=pricesLoaded?pct(tc):'—';chEl.className='stat-v '+(tc>=0?'g':'r');
-  document.getElementById('sW').textContent=pricesLoaded?wins:'—';document.getElementById('sL').textContent=pricesLoaded?loss:'—';document.getElementById('sC').textContent=data.length;
   const secCls=s=>({L1:'bb',L2:'bp',AI:'bb',Oracle:'by',Oracel:'by',Gaming:'bo',RAW:'bg'})[s]||'bw';
   const flash=(id,p)=>{const pr=prevLp[id];if(!pr||p==null)return '';return p>pr.p?'pf-up':p<pr.p?'pf-dn':'';};
   let out='';
