@@ -274,6 +274,7 @@ html.light-mode .reports-section{background:rgba(255,255,255,0.7)}
 .tx-label input,.tx-label select{display:block;width:100%;margin-top:5px;padding:10px;background:var(--sur2);color:var(--txt);border:1px solid var(--bor);border-radius:7px;font:inherit}
 #transactionsPanel table{min-width:850px}
 #transactionsPanel th,#transactionsPanel td{padding:9px 10px;text-align:center;border-bottom:1px solid var(--bor);font-size:12px}
+.tx-balance{display:block;margin-top:6px;color:var(--c);font-size:11px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -411,7 +412,7 @@ html.light-mode .reports-section{background:rgba(255,255,255,0.7)}
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px"><h2 style="font-size:16px">سجل الصفقات</h2><button class="btn btn-file" onclick="toggleTransactions()">العودة إلى المحفظة</button></div>
   <form id="transactionForm" onsubmit="saveTransaction(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px">
     <label class="tx-label">نوع العملية<select id="txSide" required><option value="buy">شراء</option><option value="sell">بيع مقابل USDT</option></select></label>
-    <label class="tx-label">العملة<input id="txSymbol" required maxlength="20" placeholder="BTC"></label>
+    <label class="tx-label">العملة<input id="txSymbol" required maxlength="20" placeholder="اكتب رمز العملة مثل B..." list="txCoinSuggestions" autocomplete="off"><datalist id="txCoinSuggestions"></datalist><small id="txCoinBalance" class="tx-balance">ابدأ بكتابة اسم العملة لعرض الاقتراحات ورصيدك</small></label>
     <label class="tx-label">التاريخ<input id="txDate" type="date" required min="2026-12-05"></label>
     <label class="tx-label">سعر التنفيذ USDT<input id="txPrice" type="number" min="0.000000000001" step="any" required></label>
     <label class="tx-label">الكمية<input id="txQuantity" type="number" min="0.000000000001" step="any" required></label>
