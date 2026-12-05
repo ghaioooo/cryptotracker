@@ -170,6 +170,55 @@
     return formatNumber(value, 12);
   }
 
+  // Keep thousands separators in editable price/quantity/fee fields without
+  // changing the numeric value stored in the database.
+  function parseFormattedNumber(value) {
+    const parsed = Number(String(value == null ? '' : value).replace(/,/g, '').trim());
+    return Number.isFinite(parsed) ? parsed : NaN;
+  }
+
+  function formatEditableNumber(input) {
+    if (!input) return;
+    const original = input.value;
+    const cursor = input.selectionStart == null ? original.length : input.selectionStart;
+    const beforeCursor = original.slice(0, cursor);
+    const cleanBefore = beforeCursor.replace(/,/g, '');
+    let clean = original.replace(/,/g, '').replace(/[^0-9.]/g, '');
+    const firstDot = clean.indexOf('.');
+    if (firstDot !== -1) {
+      clean = clean.slice(0, firstDot + 1) + clean.slice(firstDot + 1).replace(/\./g, '');
+    }
+    const parts = clean.split('.');
+    const integer = parts[0] || '';
+    const decimal = parts.length > 1 ? '.' + parts.slice(1).join('') : '';
+    const grouped = integer.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    const formatted = grouped + decimal;
+    if (formatted !== original) {
+      const digitsBefore = cleanBefore.replace(/[^0-9]/g, '').length;
+      input.value = formatted;
+      let nextCursor = 0, digitsSeen = 0;
+      while (nextCursor < formatted.length && digitsSeen < digitsBefore) {
+        if (/\d/.test(formatted[nextCursor])) digitsSeen++;
+        nextCursor++;
+      }
+      if (cleanBefore.includes('.')) {
+        const dotPosition = formatted.indexOf('.');
+        if (dotPosition >= 0 && cursor > original.indexOf('.')) nextCursor = Math.max(nextCursor, dotPosition + 1);
+      }
+      try { input.setSelectionRange(nextCursor, nextCursor); } catch (_) {}
+    }
+  }
+
+  function bindThousandsFormatting() {
+    ['txPrice', 'txQuantity', 'txFee'].forEach(id => {
+      const input = document.getElementById(id);
+      if (!input || input.dataset.groupingBound === 'true') return;
+      input.dataset.groupingBound = 'true';
+      input.addEventListener('input', () => formatEditableNumber(input));
+      input.addEventListener('blur', () => formatEditableNumber(input));
+    });
+  }
+
   function updateCoinSuggestions() {
     const input = document.getElementById('txSymbol');
     const list = document.getElementById('txCoinSuggestions');
@@ -230,9 +279,9 @@
     const side=document.getElementById('txSide').value;
     const symbol=document.getElementById('txSymbol').value.trim().toUpperCase();
     const date=document.getElementById('txDate').value;
-    const price=Number(document.getElementById('txPrice').value);
-    const quantity=Number(document.getElementById('txQuantity').value);
-    const fee=Number(document.getElementById('txFee').value||0);
+    const price=parseFormattedNumber(document.getElementById('txPrice').value);
+    const quantity=parseFormattedNumber(document.getElementById('txQuantity').value);
+    const fee=parseFormattedNumber(document.getElementById('txFee').value||0);
     const notes=document.getElementById('txNotes').value.trim();
     if(!activeUserId||!date||! /^[A-Z0-9]{1,20}$/.test(symbol)||!(price>0)||!(quantity>0)||fee<0) {
       throw new Error('تحقق من القيم المدخلة');
@@ -284,9 +333,9 @@
     document.getElementById('txSide').value=tx.side;
     document.getElementById('txSymbol').value=tx.symbol;
     document.getElementById('txDate').value=tx.executed_at?new Date(tx.executed_at).toLocaleDateString('en-CA'):'';
-    document.getElementById('txPrice').value=tx.price_usdt;
-    document.getElementById('txQuantity').value=tx.quantity;
-    document.getElementById('txFee').value=tx.fee_usdt||0;
+    document.getElementById('txPrice').value=formatNumber(tx.price_usdt, 12);
+    document.getElementById('txQuantity').value=formatNumber(tx.quantity, 12);
+    document.getElementById('txFee').value=formatNumber(tx.fee_usdt||0, 12);
     document.getElementById('txNotes').value=tx.notes||'';
     document.getElementById('txSubmit').textContent='حفظ التعديلات';
     document.getElementById('txCancelEdit').style.display='inline-flex';
@@ -398,6 +447,7 @@
 
   async function boot() {
     bindCoinAutocomplete();
+    bindThousandsFormatting();
     addAuthStyles();
     showAuthGate();
     const { data, error } = await db.auth.getSession();
