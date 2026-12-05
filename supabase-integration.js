@@ -155,6 +155,38 @@
     });
   }
 
+  async function loadTransactions() {
+    const body=document.getElementById('transactionsBody');
+    if(!body||!activeUserId)return;
+    const {data,error}=await db.from('portfolio_transactions').select('*').eq('user_id',activeUserId).order('executed_at',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false});
+    if(error)throw error;
+    body.innerHTML=(data||[]).map(tx=>{
+      const date=tx.executed_at?new Date(tx.executed_at).toLocaleDateString('en-CA'):'رصيد افتتاحي';
+      const side=tx.side==='buy'?'شراء':'بيع';
+      return `<tr><td>${date}</td><td>${side}</td><td>${tx.symbol}</td><td>${Number(tx.price_usdt).toFixed(8)}</td><td>${Number(tx.quantity).toLocaleString('en-US',{maximumFractionDigits:8})}</td><td>${Number(tx.gross_usdt).toFixed(2)}</td><td>${Number(tx.fee_usdt||0).toFixed(4)}</td><td>${tx.notes||''}</td></tr>`;
+    }).join('')||'<tr><td colspan="8">لا توجد صفقات.</td></tr>';
+  }
+  async function saveTransaction(event) {
+    event.preventDefault();
+    const button=document.getElementById('txSubmit'),msg=document.getElementById('txMessage');
+    const side=document.getElementById('txSide').value,symbol=document.getElementById('txSymbol').value.trim().toUpperCase();
+    const date=document.getElementById('txDate').value,price=Number(document.getElementById('txPrice').value);
+    const quantity=Number(document.getElementById('txQuantity').value),fee=Number(document.getElementById('txFee').value||0);
+    const notes=document.getElementById('txNotes').value.trim();
+    if(!activeUserId||!date||!symbol||!(price>0)||!(quantity>0)||fee<0){msg.textContent='تحقق من القيم المدخلة';return;}
+    if(date<'2026-12-05'){msg.textContent='تاريخ الصفقة يجب أن يكون 5 ديسمبر 2026 أو بعده';return;}
+    if(side==='sell'){const holding=coins.find(c=>c.sym===symbol);if(!holding||quantity>holding.qty+1e-10){msg.textContent='كمية البيع تتجاوز الرصيد المتاح';return;}}
+    button.disabled=true;msg.textContent='جارٍ الحفظ...';
+    const {error}=await db.from('portfolio_transactions').insert({user_id:activeUserId,symbol,coin_id:(typeof BN!=='undefined'?BN[symbol]:null),side,executed_at:new Date(date+'T12:00:00').toISOString(),price_usdt:price,quantity,fee_amount:fee,fee_asset:'USDT',fee_usdt:fee,notes});
+    if(error){msg.textContent='فشل الحفظ: '+error.message;button.disabled=false;return;}
+    document.getElementById('transactionForm').reset();document.getElementById('txFee').value='0';
+    try{const {data:userData}=await db.auth.getUser();await loadPortfolio(userData.user);await loadTransactions();msg.textContent='تم حفظ الصفقة';}
+    catch(err){msg.textContent='حُفظت الصفقة لكن تعذّر تحديث العرض: '+err.message;}
+    button.disabled=false;
+  }
+  window.saveTransaction=saveTransaction;
+  window.loadTransactions=loadTransactions;
+
   async function loadPortfolio(user) {
     setStatus('wait', '☁️ جاري تحميل المحفظة من Supabase...');
     const [txResult, holdingsResult] = await Promise.all([
@@ -194,6 +226,7 @@
     addSignOutButton(user);
     try {
       await loadPortfolio(user);
+      await loadTransactions();
     } catch (error) {
       console.error(error);
       setStatus('err', 'فشل تحميل بيانات Supabase: ' + (error.message || error));
