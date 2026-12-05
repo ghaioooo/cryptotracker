@@ -157,8 +157,17 @@
     });
   }
 
+  function formatNumber(value, maximumFractionDigits = 12, minimumFractionDigits = 0) {
+    const number = Number(value);
+    if (!Number.isFinite(number)) return '—';
+    return number.toLocaleString('en-US', {
+      minimumFractionDigits,
+      maximumFractionDigits
+    });
+  }
+
   function formatCoinQty(value) {
-    return Number(value || 0).toLocaleString('en-US', { maximumFractionDigits: 12 });
+    return formatNumber(value, 12);
   }
 
   function updateCoinSuggestions() {
@@ -261,7 +270,7 @@
       const actions=isOpening
         ? '<span title="صفقة رصيد افتتاحي مستورد؛ لا يمكن تعديلها من هذه الواجهة" style="color:var(--mut)">رصيد افتتاحي</span>'
         : `<button type="button" class="btn btn-file" style="padding:5px 8px" onclick="editTransaction('${tx.id}')">تعديل</button> <button type="button" class="btn" style="padding:5px 8px;background:rgba(255,77,109,.12);color:var(--r)" onclick="deleteTransaction('${tx.id}')">حذف</button>`;
-      return `<tr><td>${date}</td><td>${side}</td><td>${safe(tx.symbol)}</td><td>${Number(tx.price_usdt).toFixed(8)}</td><td>${Number(tx.quantity).toLocaleString('en-US',{maximumFractionDigits:8})}</td><td>${Number(tx.gross_usdt).toFixed(2)}</td><td>${Number(tx.fee_usdt||0).toFixed(4)}</td><td>${safe(tx.notes||'')}</td><td>${actions}</td></tr>`;
+      return `<tr><td>${date}</td><td>${side}</td><td>${safe(tx.symbol)}</td><td>${formatNumber(tx.price_usdt, 12)}</td><td>${formatNumber(tx.quantity, 12)}</td><td>${formatNumber(tx.gross_usdt, 2, 2)}</td><td>${formatNumber(tx.fee_usdt || 0, 4)}</td><td>${safe(tx.notes||'')}</td><td>${actions}</td></tr>`;
     }).join('')||'<tr><td colspan="9">لا توجد صفقات.</td></tr>';
   }
 
