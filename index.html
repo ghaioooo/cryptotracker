@@ -11,7 +11,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/svg+xml" href="./icons/bitcoin-192.svg">
 <link rel="apple-touch-icon" href="./icons/bitcoin-192.svg">
-<title>GH Portfolio — Live Dashboard</title>
+<title>CryptoTracker</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
@@ -93,9 +93,9 @@ html.light-mode .howto{background:rgba(0,102,204,0.04);border-color:rgba(0,102,2
 .hs{font-size:11px;color:var(--mut);display:flex;align-items:flex-start;gap:6px}
 .hs-n{color:var(--c);font-weight:700;flex-shrink:0}
 
-.stats{display:flex;gap:8px;padding:12px 24px;overflow-x:auto;border-bottom:1px solid var(--bor);background:var(--sur)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;padding:16px 24px;border-bottom:1px solid var(--bor);background:var(--sur)}
 html.light-mode .stats{background:rgba(255,255,255,0.6)}
-.stat{flex:none;background:var(--sur2);border:1px solid var(--bor);border-radius:9px;padding:8px 14px;min-width:120px}
+.stat{min-width:0;background:var(--sur2);border:1px solid var(--bor);border-radius:10px;padding:14px;transition:border-color .2s,box-shadow .2s}.stat:hover{border-color:var(--c);box-shadow:0 4px 12px rgba(0,212,255,.08)}
 html.light-mode .stat{background:rgba(240,243,248,0.8)}
 .stat-l{font-size:12px;color:var(--mut);margin-bottom:3px}
 .stat-v{font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700}
@@ -297,9 +297,10 @@ button,input,select{touch-action:manipulation}
   #ghUserLabel{display:none}
   .dropzone{margin:12px;padding:20px 12px}
   .howto{margin:0 12px 10px;padding:10px}
-  .stats{padding:10px 12px;gap:8px;scroll-snap-type:x proximity}
-  .stat{min-width:138px;padding:9px 11px;scroll-snap-align:start}
-  .stat-v{font-size:16px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));padding:13px 12px;gap:8px}
+  .stat{min-width:0;padding:11px}
+  .stat-l{font-size:11px}
+  .stat-v{font-size:14px;overflow-wrap:anywhere}
   .status{padding:9px 12px;font-size:11px}
   .ctrl{padding:9px 12px;gap:6px}
   .srch{width:100%;min-width:0;flex:1}
@@ -347,14 +348,10 @@ button,input,select{touch-action:manipulation}
 <div class="hdr">
   <div class="hdr-row">
     <div class="brand">
-      <h1>📊 GH Portfolio Dashboard</h1>
+      <h1>CryptoTracker</h1>
       <p id="srcLabel">ارفع ملف Excel لبدء التشغيل · أسعار حية من Binance</p>
     </div>
     <div class="btn-row">
-    <a href="https://ghktech.ucoz.net/ghktech.html" class="btn btn-file" title="الذهاب إلى الصفحة الرئيسية">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-        Ghaith Kareem — الصفحة الرئيسية
-    </a>
       <button class="btn btn-file" onclick="document.getElementById('fileInput').click()">
         📂 تحميل ملف Excel
       </button>
