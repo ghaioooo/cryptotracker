@@ -397,9 +397,6 @@ button,input,select{touch-action:manipulation}
   <div class="stat"><div class="stat-l">القيمة الحالية</div><div class="stat-v c" id="sVal">—</div></div>
   <div class="stat"><div class="stat-l">الربح / الخسارة</div><div class="stat-v" id="sPL">—</div></div>
   <div class="stat"><div class="stat-l">نسبة التغيير</div><div class="stat-v" id="sChg">—</div></div>
-  <div class="stat"><div class="stat-l">🟢 رابحة</div><div class="stat-v g" id="sW">—</div></div>
-  <div class="stat"><div class="stat-l">🔴 خاسرة</div><div class="stat-v r" id="sL">—</div></div>
-  <div class="stat"><div class="stat-l">عدد العملات</div><div class="stat-v p" id="sC">—</div></div>
 </div>
 
 <!-- ADVANCED STATS SECTION -->
@@ -590,7 +587,20 @@ const COL_DEFS = [
   {idx:9,label:'التوزيع الحالي'},
   {idx:10,label:'القطاع'}
 ];
+const COL_PREF_KEY = 'cryptotracker:hidden-columns:v1';
 let hiddenCols = new Set();
+
+function loadColumnPreferences(){
+  try {
+    const saved = JSON.parse(localStorage.getItem(COL_PREF_KEY) || '[]');
+    hiddenCols = new Set(saved.filter(idx => Number.isInteger(idx) && idx > 0 && idx < COL_DEFS.length));
+  } catch (error) {
+    hiddenCols = new Set();
+  }
+}
+function saveColumnPreferences(){
+  localStorage.setItem(COL_PREF_KEY, JSON.stringify([...hiddenCols]));
+}
 
 function buildColGrid(){
   const grid = document.getElementById('colGrid');
@@ -656,6 +666,10 @@ function setStatus(type,msg){
   document.getElementById('statusDot').className='dot '+(type==='ok'?'dok':type==='err'?'derr':'dwait');
   document.getElementById('statusTxt').textContent=msg;
 }
+
+// Restore the user's last column visibility choices on every visit.
+loadColumnPreferences();
+applyColVisibility();
 
 // ── DRAG & DROP ──────────────────────────────────────────────────
 function ev(e,t){
