@@ -403,7 +403,21 @@ html.light-mode .reports-section{background:rgba(255,255,255,0.7)}
   <span id="statusTxt">في انتظار تحميل ملف Excel...</span>
 </div>
 
-<div class="ctrl">
+<section id="transactionsPanel" style="display:none;margin:16px 24px;padding:18px;background:var(--sur);border:1px solid var(--bor);border-radius:12px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px"><h2 style="font-size:16px">سجل الصفقات</h2><button class="btn btn-file" onclick="toggleTransactions()">العودة إلى المحفظة</button></div>
+  <form id="transactionForm" onsubmit="saveTransaction(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px">
+    <label style="font-size:12px">نوع العملية<select id="txSide" required><option value="buy">شراء</option><option value="sell">بيع مقابل USDT</option></select></label>
+    <label style="font-size:12px">العملة<input id="txSymbol" required maxlength="20" placeholder="BTC"></label>
+    <label style="font-size:12px">التاريخ<input id="txDate" type="date" required min="2026-12-05"></label>
+    <label style="font-size:12px">سعر التنفيذ USDT<input id="txPrice" type="number" min="0.000000000001" step="any" required></label>
+    <label style="font-size:12px">الكمية<input id="txQuantity" type="number" min="0.000000000001" step="any" required></label>
+    <label style="font-size:12px">الرسوم USDT<input id="txFee" type="number" min="0" step="any" value="0"></label>
+    <label style="font-size:12px;grid-column:1/-1">ملاحظات<input id="txNotes" maxlength="500"></label>
+    <button class="btn btn-price" type="submit" id="txSubmit">حفظ الصفقة</button><div id="txMessage" role="status" style="font-size:12px"></div>
+  </form>
+  <div style="overflow-x:auto"><table style="min-width:850px;width:100%"><thead><tr><th>التاريخ</th><th>النوع</th><th>العملة</th><th>السعر</th><th>الكمية</th><th>الإجمالي</th><th>الرسوم</th><th>ملاحظات</th></tr></thead><tbody id="transactionsBody"><tr><td colspan="8">تحميل الصفقات...</td></tr></tbody></table></div>
+</section>
+<div class="ctrl"><button class="btn btn-file" onclick="toggleTransactions()">📋 سجل الصفقات</button>
   <input class="srch" type="text" id="srch" placeholder="🔍 ابحث..." oninput="render()">
   <button class="fb on" onclick="sf('all',this)">الكل</button>
   <button class="fb" onclick="sf('profit',this)">🟢 رابح</button>
