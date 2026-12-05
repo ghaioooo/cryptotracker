@@ -110,72 +110,49 @@
 
   function derivePortfolio(transactions, metadataRows) {
     const ordered = [...transactions].sort((a, b) => {
-      if (!a.executed_at && !b.executed_at) {
+      const legacyA = /^Excel row \d+/i.test(a.notes || '');
+      const legacyB = /^Excel row \d+/i.test(b.notes || '');
+      if (legacyA !== legacyB) return legacyA ? -1 : 1;
+      if (legacyA && legacyB) {
         const rowA = Number((a.notes || '').match(/Excel row (\d+)/i)?.[1] || 0);
         const rowB = Number((b.notes || '').match(/Excel row (\d+)/i)?.[1] || 0);
-        return rowA - rowB || String(a.created_at).localeCompare(String(b.created_at));
+        return rowA - rowB;
       }
       if (!a.executed_at) return -1;
       if (!b.executed_at) return 1;
       return new Date(a.executed_at) - new Date(b.executed_at) ||
         String(a.created_at).localeCompare(String(b.created_at));
     });
-
     const ledger = new Map();
     for (const tx of ordered) {
       const symbol = String(tx.symbol || '').toUpperCase();
       if (!symbol) continue;
       if (!ledger.has(symbol)) ledger.set(symbol, { qty: 0, cost: 0, realized: 0, count: 0 });
-      const item = ledger.get(symbol);
-      const qty = Number(tx.quantity);
-      const gross = Number(tx.price_usdt) * qty;
-      const fee = Number(tx.fee_usdt || 0);
-      if (!(qty > 0) || !(Number(tx.price_usdt) > 0)) {
-        throw new Error('بيانات صفقة غير صالحة للعملة ' + symbol);
-      }
-
+      const item = ledger.get(symbol), qty = Number(tx.quantity);
+      const gross = Number(tx.price_usdt) * qty, fee = Number(tx.fee_usdt || 0);
+      if (!(qty > 0) || !(Number(tx.price_usdt) > 0)) throw new Error('بيانات صفقة غير صالحة للعملة ' + symbol);
       if (tx.side === 'buy') {
         item.qty += qty;
         item.cost += gross + fee;
       } else if (tx.side === 'sell') {
         const avg = item.qty > 0 ? item.cost / item.qty : 0;
-        if (qty > item.qty + 1e-10) {
-          throw new Error('كمية البيع تتجاوز الرصيد المتاح للعملة ' + symbol);
-        }
+        if (qty > item.qty + 1e-10) throw new Error('كمية البيع تتجاوز الرصيد المتاح للعملة ' + symbol);
         item.realized += gross - fee - (avg * qty);
         item.qty = Math.max(0, item.qty - qty);
         item.cost = Math.max(0, item.cost - avg * qty);
       }
       item.count++;
     }
-
     const metadata = new Map(metadataRows.map(row => [String(row.symbol).toUpperCase(), row]));
-    return [...ledger.entries()]
-      .filter(([, v]) => v.qty > 1e-12)
-      .map(([sym, v]) => {
-        const m = metadata.get(sym) || {};
-        return {
-          sym,
-          id: m.coin_id || (typeof BN !== 'undefined' ? BN[sym] : null) || sym + 'USDT',
-          color: m.color || (typeof COLORS !== 'undefined' ? COLORS[sym] : null) || '#888',
-          qty: v.qty,
-          inv: v.cost,
-          avg: v.qty > 0 ? v.cost / v.qty : 0,
-          buy: Number(m.buy_target || 0),
-          sell: Number(m.sell_target || 0),
-          cap: Number(m.allocation_target || 0),
-          mc: Number(m.market_cap || 0),
-          ts: Number(m.total_supply || 0),
-          fdv: Number(m.fully_diluted_valuation || 0),
-          sup: Number(m.supply_percent || 0),
-          mst: Number(m.market_supply_target || 0),
-          sector: m.sector || '—',
-          risk: m.risk || '—',
-          score: Number(m.risk_score || 0),
-          realizedPL: v.realized,
-          transactionCount: v.count
-        };
-      });
+    return [...ledger.entries()].filter(([,v]) => v.qty > 1e-12).map(([sym,v]) => {
+      const m = metadata.get(sym) || {};
+      return {
+        sym, id:m.coin_id || (typeof BN !== 'undefined' ? BN[sym] : null) || sym+'USDT',
+        color:m.color || (typeof COLORS !== 'undefined' ? COLORS[sym] : null) || '#888',
+        qty:v.qty, inv:v.cost, avg:v.qty>0?v.cost/v.qty:0,
+        sector:m.sector || '—', realizedPL:v.realized, transactionCount:v.count
+      };
+    });
   }
 
   async function loadPortfolio(user) {
