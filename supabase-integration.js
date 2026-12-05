@@ -423,7 +423,6 @@
     document.getElementById('priceBtn').disabled = false;
     document.getElementById('srcLabel').textContent =
       '☁️ Supabase · ' + coins.length + ' عملة · سجل الصفقات هو مصدر المحفظة';
-    document.getElementById('sC').textContent = coins.length;
     buildSectorFilters();
     setStatus('ok', 'تم تحميل ' + (txResult.data || []).length + ' صفقة من Supabase بنجاح');
     render();
