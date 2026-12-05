@@ -116,8 +116,8 @@
       const legacyB = String(b.notes || '').startsWith('Imported from crypto plan 2026');
       if (legacyA !== legacyB) return legacyA ? -1 : 1;
       if (legacyA && legacyB) {
-        const rowA = Number((a.notes || '').match(/Excel row (\d+)/i)?.[1] || 0);
-        const rowB = Number((b.notes || '').match(/Excel row (\d+)/i)?.[1] || 0);
+        const rowA = Number((a.notes || '').match(/row (\d+)/i)?.[1] || 0);
+        const rowB = Number((b.notes || '').match(/row (\d+)/i)?.[1] || 0);
         return rowA - rowB;
       }
       if (!a.executed_at) return -1;
