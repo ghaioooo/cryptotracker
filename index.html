@@ -485,10 +485,7 @@ button,input,select{touch-action:manipulation}
   <input class="srch" type="text" id="srch" placeholder="🔍 ابحث..." oninput="render()">
   <button class="fb on" onclick="sf('all',this)">الكل</button>
   <button class="fb" onclick="sf('profit',this)">🟢 رابح</button>
-  <button class="fb" onclick="sf('loss',this)">🔴 خاسر</button>
-  <button class="fb" onclick="sf('L1',this)">L1</button>
-  <button class="fb" onclick="sf('L2',this)">L2</button>
-  <div id="sectorFilters" style="display:flex;gap:4px;flex-wrap:wrap;margin-right:8px"></div>
+  <button class="fb" onclick="sf('loss',this)">🔴 خاسر</button>  <div id="sectorFilters" style="display:flex;gap:4px;flex-wrap:wrap;margin-right:8px"></div>
 
   <button class="btn btn-charts" id="chartsBtn" onclick="toggleCharts()" style="margin-right:8px">📊 الرسوم البيانية</button>
   <button class="btn btn-reports" id="reportsBtn" onclick="toggleReports()" style="margin-right:8px">📋 التقارير</button>
@@ -871,10 +868,7 @@ function getFiltered(){
   return coins.map(rowCalc).filter(c=>{
     if(q&&!c.sym.toLowerCase().includes(q)) return false;
     if(filt==='profit') return c.pl!=null&&c.pl>0;
-    if(filt==='loss')   return c.pl!=null&&c.pl<0;
-    if(filt==='L1')     return c.sector==='L1';
-    if(filt==='L2')     return c.sector==='L2';
-    if(filt.startsWith('sector:')) return c.sector===filt.substring(7);    return true;
+    if(filt==='loss')   return c.pl!=null&&c.pl<0;    if(filt.startsWith('sector:')) return c.sector===filt.substring(7);    return true;
   });
 }
 
