@@ -510,31 +510,19 @@ let coins=[],lp={},prevLp={},pricesLoaded=false,sortCol=-1,sortAsc=true,filt='al
 
 // ── COLUMN VISIBILITY ──────────────────────────────────────────────
 const COL_DEFS = [
-  {idx:0,  label:'العملة',           locked:true},
-  {idx:1,  label:'الكمية'},
-  {idx:2,  label:'الاستثمار'},
-  {idx:3,  label:'متوسط الشراء'},
-  {idx:4,  label:'السعر الحالي'},
-  {idx:5,  label:'القيمة الحالية'},
-  {idx:6,  label:'الربح/الخسارة'},
-  {idx:7,  label:'نسبة الربح %'},
-  {idx:8,  label:'التغيير 24h'},
-  {idx:9,  label:'هدف البيع'},
-  {idx:10, label:'X للهدف'},
-  {idx:11, label:'توزيع رأس المال'},
-  {idx:12, label:'التوزيع الحالي'},
-  {idx:13, label:'الانحراف'},
-  {idx:14, label:'M.C'},
-  {idx:15, label:'T.S'},
-  {idx:16, label:'FDV'},
-  {idx:17, label:'العرض %'},
-  {idx:18, label:'M.S Target'},
-  {idx:19, label:'القطاع'},
-  {idx:20, label:'المخاطرة'},
-  {idx:21, label:'Risk Score'},
+  {idx:0,label:'العملة',locked:true},
+  {idx:1,label:'الكمية'},
+  {idx:2,label:'الاستثمار'},
+  {idx:3,label:'متوسط الشراء'},
+  {idx:4,label:'السعر الحالي'},
+  {idx:5,label:'القيمة الحالية'},
+  {idx:6,label:'الربح/الخسارة'},
+  {idx:7,label:'نسبة الربح %'},
+  {idx:8,label:'التغيير 24h'},
+  {idx:9,label:'التوزيع الحالي'},
+  {idx:10,label:'القطاع'}
 ];
-
-let hiddenCols = new Set([13, 14, 15, 16, 17, 18, 20, 21]); // indices of hidden columns
+let hiddenCols = new Set();
 
 function buildColGrid(){
   const grid = document.getElementById('colGrid');
@@ -806,7 +794,7 @@ function render(){
   if(!coins.length) return;
   let data=getFiltered();
   if(sortCol>=0){
-    const keys=['sym','qty','inv','avg','price','val','pl','plPct','ch24','sell','xSell','cap','cap','pl','mc','ts','fdv','sup','mst','sector','risk','score'];
+    const keys=['sym','qty','inv','avg','price','val','pl','plPct','ch24','allocation','sector'];
     const k=keys[sortCol];
     data.sort((a,b)=>{
       let av=a[k]??-Infinity,bv=b[k]??-Infinity;
