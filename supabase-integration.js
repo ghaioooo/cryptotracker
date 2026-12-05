@@ -157,6 +157,53 @@
     });
   }
 
+  function formatCoinQty(value) {
+    return Number(value || 0).toLocaleString('en-US', { maximumFractionDigits: 12 });
+  }
+
+  function updateCoinSuggestions() {
+    const input = document.getElementById('txSymbol');
+    const list = document.getElementById('txCoinSuggestions');
+    const balance = document.getElementById('txCoinBalance');
+    if (!input || !list || !balance) return;
+
+    const current = Array.isArray(coins) ? coins.filter(c => Number(c.qty) > 1e-12) : [];
+    list.innerHTML = current
+      .slice()
+      .sort((a, b) => a.sym.localeCompare(b.sym))
+      .map(c => {
+        const option = document.createElement('option');
+        option.value = c.sym;
+        option.label = 'الرصيد: ' + formatCoinQty(c.qty) + ' ' + c.sym;
+        return option;
+      })
+      .reduce((html, option) => html + option.outerHTML, '');
+
+    const symbol = input.value.trim().toUpperCase();
+    const holding = current.find(c => c.sym.toUpperCase() === symbol);
+    if (holding) {
+      balance.textContent = 'الرصيد الحالي: ' + formatCoinQty(holding.qty) + ' ' + holding.sym;
+      balance.style.color = 'var(--g)';
+    } else if (symbol) {
+      balance.textContent = 'لا يوجد رصيد حالي لهذه العملة — يمكنك شراؤها';
+      balance.style.color = 'var(--mut)';
+    } else {
+      balance.textContent = 'ابدأ بكتابة رمز العملة لعرض الاقتراحات ورصيدك';
+      balance.style.color = 'var(--c)';
+    }
+  }
+
+  function bindCoinAutocomplete() {
+    const input = document.getElementById('txSymbol');
+    const side = document.getElementById('txSide');
+    if (!input || input.dataset.autocompleteBound === 'true') return;
+    input.dataset.autocompleteBound = 'true';
+    input.addEventListener('input', updateCoinSuggestions);
+    input.addEventListener('change', updateCoinSuggestions);
+    if (side) side.addEventListener('change', updateCoinSuggestions);
+    updateCoinSuggestions();
+  }
+
   async function loadTransactions() {
     const body=document.getElementById('transactionsBody');
     if(!body||!activeUserId)return;
@@ -200,6 +247,7 @@
 
     const nextCoins = derivePortfolio(txResult.data || [], holdingsResult.data || []);
     coins = nextCoins;
+    updateCoinSuggestions();
     if (!coins.length) {
       document.getElementById('tbody').innerHTML =
         '<tr class="sk"><td colspan="11">لا توجد صفقات بعد. أضف أول صفقة من صفحة الصفقات عند تفعيلها.</td></tr>';
@@ -236,6 +284,7 @@
   }
 
   async function boot() {
+    bindCoinAutocomplete();
     addAuthStyles();
     showAuthGate();
     const { data, error } = await db.auth.getSession();
