@@ -115,7 +115,7 @@ html.light-mode .fb:hover,html.light-mode .fb.on{border-color:var(--b);color:var
 
 .twrap{overflow-x:auto;padding:14px 24px 60px}
 html.light-mode .twrap{background:rgba(248,249,250,0.4)}
-table{width:100%;border-collapse:separate;border-spacing:0;min-width:1950px}
+table{width:100%;border-collapse:separate;border-spacing:0;min-width:1100px}
 html.light-mode table{background:rgba(255,255,255,0.5)}
 thead th{background:var(--sur2);color:var(--mut);font-size:12px;font-weight:700;text-transform:uppercase;
   letter-spacing:.6px;padding:12px 10px;text-align:center;border-bottom:1px solid var(--bor);
@@ -455,9 +455,9 @@ html.light-mode .reports-section{background:rgba(255,255,255,0.7)}
 
     <!-- Risk Distribution -->
     <div class="chart-card">
-      <div class="chart-card-title"><span class="chart-card-title-icon">⚠️</span> توزيع المخاطرة</div>
+      
       <div class="chart-container">
-        <canvas id="riskChart"></canvas>
+        
       </div>
     </div>
 
@@ -785,8 +785,7 @@ function getFiltered(){
     if(filt==='loss')   return c.pl!=null&&c.pl<0;
     if(filt==='L1')     return c.sector==='L1';
     if(filt==='L2')     return c.sector==='L2';
-    if(filt==='Low Risk')  return c.risk==='Low Risk';
-    if(filt==='High Risk') return c.risk==='High Risk';    if(filt.startsWith('sector:')) return c.sector===filt.substring(7);    return true;
+    if(filt.startsWith('sector:')) return c.sector===filt.substring(7);    return true;
   });
 }
 
@@ -1085,7 +1084,6 @@ function initCharts(){
   
   drawCapitalChart(data);
   drawPLChart(data);
-  drawRiskChart(data);
   drawSectorChart(data);
 }
 
@@ -1108,7 +1106,8 @@ function drawCapitalChart(data){
   let otherCoins=[];
   
   data.forEach(c=>{
-    const val=c.cap*100;
+    const totalValue=data.reduce((sum,item)=>sum+(item.val||0),0);
+    const val=totalValue>0?(c.val||0)/totalValue*100:0;
     if(val>=threshold){
       mainData.push({sym:c.sym,val,color:c.color});
     }else{
@@ -1175,8 +1174,9 @@ function drawCapitalChart(data){
   
   // Build legend with all coins
   let legendHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">';
-  data.sort((a,b)=>b.cap-a.cap).forEach(c=>{
-    const pct=(c.cap*100).toFixed(2);
+  const totalValue=data.reduce((sum,item)=>sum+(item.val||0),0);
+  [...data].sort((a,b)=>(b.val||0)-(a.val||0)).forEach(c=>{
+    const pct=(totalValue>0?(c.val||0)/totalValue*100:0).toFixed(2);
     legendHTML+=`<div style="display:flex;align-items:center;gap:6px;padding:4px;border-radius:5px;background:rgba(77,159,255,0.04)">
       <div style="width:12px;height:12px;border-radius:3px;background:${c.color};flex-shrink:0"></div>
       <span style="color:var(--txt);font-weight:600">${c.sym}</span>
@@ -1280,59 +1280,6 @@ function drawPLChart(data){
             }
           },
           title:{display:true,text:'USD',color:colors.base,font:{size:11}}
-        }
-      }
-    }
-  });
-}
-
-function drawRiskChart(data){
-  const canvas=document.getElementById('riskChart');
-  const isDark=!document.documentElement.classList.contains('light-mode');
-  const colors=getChartColors(isDark);
-  
-  const riskCounts={};
-  data.forEach(c=>{
-    const risk=c.risk||'—';
-    riskCounts[risk]=(riskCounts[risk]||0)+1;
-  });
-  
-  const labels=Object.keys(riskCounts);
-  const values=Object.values(riskCounts);
-  const riskColors={
-    'Low Risk':'#00e5a0',
-    'High Risk':'#ff4d6d',
-    'Medium Risk':'#ffb830',
-    '—':'#4a6080'
-  };
-  const bgColors=labels.map(l=>riskColors[l]||'#888');
-  
-  charts.risk=new Chart(canvas,{
-    type:'doughnut',
-    data:{
-      labels,
-      datasets:[{
-        data:values,
-        backgroundColor:bgColors,
-        borderColor:isDark?'rgba(7,11,20,0.8)':'rgba(240,243,248,0.8)',
-        borderWidth:2,
-      }]
-    },
-    options:{
-      responsive:true,
-      maintainAspectRatio:false,
-      plugins:{
-        legend:{
-          position:'bottom',
-          labels:{color:colors.base,font:{size:11,family:"'IBM Plex Sans Arabic'"},padding:15}
-        },
-        tooltip:{
-          backgroundColor:isDark?'rgba(13,21,36,0.9)':'rgba(255,255,255,0.9)',
-          titleColor:isDark?'#dde6f5':'#1a1f36',
-          bodyColor:isDark?'#dde6f5':'#1a1f36',
-          callbacks:{
-            label:ctx=>' عدد: '+ctx.parsed
-          }
         }
       }
     }
