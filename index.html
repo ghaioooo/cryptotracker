@@ -454,7 +454,7 @@ html.light-mode .reports-section{background:rgba(255,255,255,0.7)}
   <div class="charts-grid">
     <!-- Capital Allocation Chart -->
     <div class="chart-card">
-      <div class="chart-card-title"><span class="chart-card-title-icon">💰</span> توزيع رأس المال</div>
+      <div class="chart-card-title"><span class="chart-card-title-icon">💰</span> التوزيع الحالي للمحفظة</div>
       <div class="chart-container">
         <canvas id="capitalChart"></canvas>
       </div>
@@ -469,7 +469,7 @@ html.light-mode .reports-section{background:rgba(255,255,255,0.7)}
       </div>
     </div>
 
-    <!-- Risk Distribution -->
+    
     <div class="chart-card">
       
       <div class="chart-container">
@@ -651,7 +651,7 @@ function onFile(file){
           buy: +r[8]||0, sell: +r[9]||0, cap:  +r[12]||0,
           mc:  +r[15]||0,ts:   +r[16]||0,fdv:  +r[17]||0,
           sup: +r[18]||0,mst:  +r[19]||0,
-          sector:r[21]||'—', risk:r[22]||'—', score:+r[23]||0,
+          sector:r[21]||'—',
         });
       }
 
