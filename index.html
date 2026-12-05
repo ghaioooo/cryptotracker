@@ -293,41 +293,30 @@ html.light-mode .reports-section{background:rgba(255,255,255,0.7)}
 #transactionsPanel th,#transactionsPanel td{padding:9px 10px;text-align:center;border-bottom:1px solid var(--bor);font-size:12px}
 .tx-balance{display:block;margin-top:6px;color:var(--c);font-size:11px;line-height:1.5}
 
-/* PORTFOLIO TOOLBAR LAYOUT */
-.portfolio-controls{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:14px 24px;background:var(--bg);border-bottom:1px solid var(--bor);align-items:stretch}
-html.light-mode .portfolio-controls{background:rgba(245,247,250,.9)}
-.control-card{min-width:0;background:var(--sur);border:1px solid var(--bor);border-radius:12px;padding:12px 14px;box-shadow:0 3px 12px rgba(0,0,0,.08)}
-html.light-mode .control-card{background:rgba(255,255,255,.92);box-shadow:0 3px 12px rgba(26,31,54,.05)}
-.control-card-heading{display:flex;align-items:center;gap:9px;margin-bottom:10px;color:var(--txt)}
-.control-card-heading>span{font-size:17px}
-.control-card-heading strong{display:block;font-size:12px;font-weight:700}
-.control-card-heading small{display:block;margin-top:2px;color:var(--mut);font-size:10px}
-.tools-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.tools-actions>.btn,.tools-actions .coin-toggle-wrap>.btn,.tools-actions .col-toggle-wrap>.btn{min-height:36px;justify-content:center}
-.tools-actions .coin-toggle-wrap,.tools-actions .col-toggle-wrap{position:relative}
-.filter-main-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.filter-main-row .srch{width:auto;min-width:220px;max-width:360px;flex:1}
+/* UNIFIED PORTFOLIO TOOLBAR */
+.portfolio-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 24px;background:var(--sur);border-bottom:1px solid var(--bor)}
+html.light-mode .portfolio-controls{background:rgba(255,255,255,.8)}
+.portfolio-controls>.btn,.portfolio-controls .coin-toggle-wrap>.btn,.portfolio-controls .col-toggle-wrap>.btn{min-height:36px;justify-content:center}
+.portfolio-controls .coin-toggle-wrap,.portfolio-controls .col-toggle-wrap{position:relative;flex:0 0 auto}
+.portfolio-controls>.srch{width:210px;min-width:170px;flex:1 1 190px}
 .filter-status-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.sector-filter-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px solid var(--bor)}
+.sector-filter-row{display:flex;align-items:center;gap:9px;flex:1 0 100%;flex-wrap:wrap;padding-top:9px;border-top:1px solid var(--bor)}
 .filter-caption{font-size:10px;color:var(--mut);white-space:nowrap}
 #sectorFilters{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
 @media(max-width:768px){
-  .portfolio-controls{padding:10px 12px;gap:8px}
-  .control-card{padding:11px}
-  .control-card-heading{margin-bottom:9px}
-  .tools-actions{gap:6px}
-  .tools-actions>.btn,.tools-actions .coin-toggle-wrap>.btn,.tools-actions .col-toggle-wrap>.btn{flex:1 1 calc(50% - 6px);min-width:0;padding:9px 7px;font-size:11px}
-  .filter-main-row{align-items:stretch}
-  .filter-main-row .srch{flex:1 1 100%;width:100%;max-width:none;min-width:0;min-height:40px;font-size:14px}
-  .filter-status-group{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-  .filter-status-group .fb{min-height:35px}
-  .sector-filter-row{align-items:flex-start;gap:7px}
+  .portfolio-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:10px 12px}
+  .portfolio-controls>.btn,.portfolio-controls .coin-toggle-wrap,.portfolio-controls .col-toggle-wrap{width:100%;min-width:0}
+  .portfolio-controls>.btn,.portfolio-controls .coin-toggle-wrap>.btn,.portfolio-controls .col-toggle-wrap>.btn{width:100%;min-height:39px;padding:8px 5px;font-size:11px}
+  .portfolio-controls>.srch{grid-column:1/-1;width:100%;min-width:0;min-height:40px;font-size:14px}
+  .filter-status-group{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .filter-status-group .fb{min-height:36px}
+  .sector-filter-row{grid-column:1/-1;align-items:flex-start;gap:7px;margin:0;padding-top:9px}
   #sectorFilters{width:100%}
   #sectorFilters .fb{padding:6px 9px}
 }
 @media(max-width:420px){
-  .tools-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .tools-actions>.btn,.tools-actions .coin-toggle-wrap>.btn,.tools-actions .col-toggle-wrap>.btn{width:100%;font-size:10px}
+  .portfolio-controls{gap:6px;padding:9px 10px}
+  .portfolio-controls>.btn,.portfolio-controls .coin-toggle-wrap>.btn,.portfolio-controls .col-toggle-wrap>.btn{font-size:10px}
   .coin-dropdown,.col-dropdown{left:auto;right:0;min-width:min(260px,calc(100vw - 44px))}
 }
 
@@ -529,40 +518,30 @@ button,input,select{touch-action:manipulation}
   <div style="overflow-x:auto"><table style="min-width:850px;width:100%"><thead><tr><th>التاريخ</th><th>النوع</th><th>العملة</th><th>السعر</th><th>الكمية</th><th>الإجمالي</th><th>الرسوم</th><th>ملاحظات</th><th>الإجراءات</th></tr></thead><tbody id="transactionsBody"><tr><td colspan="8">تحميل الصفقات...</td></tr></tbody></table></div>
 </section>
 <div class="ctrl portfolio-controls">
-  <section class="control-card tools-card" aria-label="أدوات المحفظة">
-    <div class="control-card-heading"><span>🧰</span><div><strong>أدوات المحفظة</strong><small>الوصول السريع إلى السجل والعرض وإعدادات الجدول</small></div></div>
-    <div class="tools-actions">
-      <button class="btn btn-file" type="button" onclick="toggleTransactions()">📋 سجل الصفقات</button>
-      <button class="btn btn-charts" id="chartsBtn" type="button" onclick="toggleCharts()">📊 الرسوم البيانية</button>
-      <button class="btn btn-reports" id="reportsBtn" type="button" onclick="toggleReports()">📑 التقارير</button>
-      <div class="coin-toggle-wrap">
-        <button class="btn btn-coins" type="button" onclick="toggleCoinDropdown(event)">🪙 العملات</button>
-        <div class="coin-dropdown" id="coinDropdown">
-          <div class="col-dropdown-title">إظهار / إخفاء العملات</div><div class="coin-grid" id="coinGrid"></div>
-          <div class="coin-actions"><button class="coin-act-btn" type="button" onclick="setAllCoins(true)">إظهار الكل</button><button class="coin-act-btn" type="button" onclick="setAllCoins(false)">إخفاء الكل</button></div>
-        </div>
-      </div>
-      <div class="col-toggle-wrap">
-        <button class="btn btn-cols" type="button" onclick="toggleColDropdown(event)">⚙️ الأعمدة</button>
-        <div class="col-dropdown" id="colDropdown">
-          <div class="col-dropdown-title">إظهار / إخفاء الأعمدة</div><div class="col-grid" id="colGrid"></div>
-          <div class="col-actions"><button class="col-act-btn" type="button" onclick="setAllCols(true)">إظهار الكل</button><button class="col-act-btn" type="button" onclick="setAllCols(false)">إخفاء الكل</button></div>
-        </div>
-      </div>
+  <button class="btn btn-file" type="button" onclick="toggleTransactions()">📋 سجل الصفقات</button>
+  <button class="btn btn-charts" id="chartsBtn" type="button" onclick="toggleCharts()">📊 الرسوم البيانية</button>
+  <button class="btn btn-reports" id="reportsBtn" type="button" onclick="toggleReports()">📑 التقارير</button>
+  <div class="coin-toggle-wrap">
+    <button class="btn btn-coins" type="button" onclick="toggleCoinDropdown(event)">🪙 العملات</button>
+    <div class="coin-dropdown" id="coinDropdown">
+      <div class="col-dropdown-title">إظهار / إخفاء العملات</div><div class="coin-grid" id="coinGrid"></div>
+      <div class="coin-actions"><button class="coin-act-btn" type="button" onclick="setAllCoins(true)">إظهار الكل</button><button class="coin-act-btn" type="button" onclick="setAllCoins(false)">إخفاء الكل</button></div>
     </div>
-  </section>
-  <section class="control-card filters-card" aria-label="البحث والتصفية">
-    <div class="control-card-heading"><span>🔎</span><div><strong>البحث والتصفية</strong><small>ابحث عن عملة أو اعرض العملات حسب أدائها وقطاعها</small></div></div>
-    <div class="filter-main-row">
-      <input class="srch" type="text" id="srch" placeholder="🔍 ابحث عن رمز العملة..." oninput="render()">
-      <div class="filter-status-group">
-        <button class="fb on" type="button" onclick="sf('all',this)">الكل</button>
-        <button class="fb" type="button" onclick="sf('profit',this)">🟢 رابح</button>
-        <button class="fb" type="button" onclick="sf('loss',this)">🔴 خاسر</button>
-      </div>
+  </div>
+  <div class="col-toggle-wrap">
+    <button class="btn btn-cols" type="button" onclick="toggleColDropdown(event)">⚙️ الأعمدة</button>
+    <div class="col-dropdown" id="colDropdown">
+      <div class="col-dropdown-title">إظهار / إخفاء الأعمدة</div><div class="col-grid" id="colGrid"></div>
+      <div class="col-actions"><button class="col-act-btn" type="button" onclick="setAllCols(true)">إظهار الكل</button><button class="col-act-btn" type="button" onclick="setAllCols(false)">إخفاء الكل</button></div>
     </div>
-    <div class="sector-filter-row"><span class="filter-caption">تصفية حسب القطاع</span><div id="sectorFilters"></div></div>
-  </section>
+  </div>
+  <input class="srch" type="text" id="srch" placeholder="🔍 ابحث عن رمز العملة..." oninput="render()">
+  <div class="filter-status-group">
+    <button class="fb on" type="button" onclick="sf('all',this)">الكل</button>
+    <button class="fb" type="button" onclick="sf('profit',this)">🟢 رابح</button>
+    <button class="fb" type="button" onclick="sf('loss',this)">🔴 خاسر</button>
+  </div>
+  <div class="sector-filter-row"><span class="filter-caption">تصفية حسب القطاع</span><div id="sectorFilters"></div></div>
 </div>
 <div class="twrap"><table><colgroup id="colgroup"><col data-col="0"><col data-col="1"><col data-col="2"><col data-col="3"><col data-col="4"><col data-col="5"><col data-col="6"><col data-col="7"><col data-col="8"><col data-col="9"><col data-col="10"></colgroup><thead><tr><th data-col="0" onclick="srt(0)">العملة</th><th data-col="1" onclick="srt(1)">الكمية</th><th data-col="2" onclick="srt(2)">الاستثمار</th><th data-col="3" onclick="srt(3)">متوسط الشراء</th><th data-col="4" onclick="srt(4)">السعر الحالي</th><th data-col="5" onclick="srt(5)">القيمة الحالية</th><th data-col="6" onclick="srt(6)">الربح/الخسارة</th><th data-col="7" onclick="srt(7)">نسبة الربح %</th><th data-col="8" onclick="srt(8)">التغيير 24h</th><th data-col="9" onclick="srt(9)">التوزيع الحالي</th><th data-col="10" onclick="srt(10)">القطاع</th></tr></thead><tbody id="tbody"><tr class="sk"><td colspan="11">جاري تحميل المحفظة...</td></tr></tbody><tfoot id="tfoot"></tfoot></table></div>
 <!-- CHARTS SECTION -->
@@ -1005,7 +984,7 @@ function toggleTransactions(){
   const panel=document.getElementById('transactionsPanel');
   const show=panel.style.display==='none'||!panel.style.display;
   panel.style.display=show?'block':'none';
-  document.querySelector('.ctrl').style.display=show?'none':'grid';
+  document.querySelector('.ctrl').style.display=show?'none':'flex';
   document.querySelector('.twrap').style.display=show?'none':'block';
   document.getElementById('chartsSection').style.display=show?'none':'';
   document.getElementById('reportsSection').style.display='none';
