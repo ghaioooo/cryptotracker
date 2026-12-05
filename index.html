@@ -410,8 +410,6 @@ html.light-mode .reports-section{background:rgba(255,255,255,0.7)}
   <button class="fb" onclick="sf('loss',this)">🔴 خاسر</button>
   <button class="fb" onclick="sf('L1',this)">L1</button>
   <button class="fb" onclick="sf('L2',this)">L2</button>
-  <button class="fb" onclick="sf('Low Risk',this)">Low Risk</button>
-  <button class="fb" onclick="sf('High Risk',this)">High Risk</button>
   <div id="sectorFilters" style="display:flex;gap:4px;flex-wrap:wrap;margin-right:8px"></div>
 
   <button class="btn btn-charts" id="chartsBtn" onclick="toggleCharts()" style="margin-right:8px">📊 الرسوم البيانية</button>
@@ -720,8 +718,6 @@ function rowCalc(c){
   const val=price!=null?c.qty*price:null;
   const pl=val!=null?val-c.inv:null;
   const plPct=pl!=null&&c.inv>0?(pl/c.inv*100):null;
-  const xSell=price!=null&&price>0?c.sell/price:null;
-  return{...c,price,ch24,val,pl,plPct,xSell};
 }
 
 function buildSectorFilters(){
@@ -1004,18 +1000,13 @@ function generatePerformanceReport(){
 function generateAllocationReport(){
   const data=getFiltered();
   const tv=data.reduce((s,c)=>s+(c.val||0),0);
-  const byRisk={};
   const bySector={};
   
   data.forEach(c=>{
-    const risk=c.risk||'—';
     const sector=c.sector||'—';
-    byRisk[risk]=(byRisk[risk]||0)+((c.val||0)/tv*100);
     bySector[sector]=(bySector[sector]||0)+((c.val||0)/tv*100);
   });
   
-  let html='<div><div class="report-item"><div class="report-item-label">📊 التوزيع حسب المخاطرة</div></div>';
-  Object.entries(byRisk).forEach(([risk,pct])=>{
     html+=`<div class="report-item" style="padding-left:20px"><div class="report-item-label">${risk}</div><div class="report-item-value">${Math.abs(pct).toFixed(1)}%${pct<0?'-':''}</div></div>`;
   });
   html+='<div class="report-item" style="margin-top:12px"><div class="report-item-label">🏘️ التوزيع حسب القطاع</div></div>';
