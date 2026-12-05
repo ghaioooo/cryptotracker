@@ -204,6 +204,15 @@ html.light-mode .col-item:hover{background:rgba(0,102,204,0.08)}
 html.light-mode .col-act-btn{background:rgba(0,102,204,0.08);border-color:rgba(0,102,204,0.2)}
 html.light-mode .col-act-btn:hover{background:rgba(0,102,204,0.15)}
 
+/* COIN VISIBILITY */
+.coin-toggle-wrap{position:relative}.btn-coins{background:rgba(0,229,160,.1);border:1px solid rgba(0,229,160,.3);color:var(--g)}.btn-coins:hover{background:rgba(0,229,160,.18)}
+html.light-mode .btn-coins{background:rgba(0,157,92,.08)}html.light-mode .btn-coins:hover{background:rgba(0,157,92,.15)}
+.coin-dropdown{position:absolute;top:calc(100% + 8px);left:0;z-index:999;background:var(--sur2);border:1px solid var(--bor);border-radius:12px;padding:12px;min-width:250px;max-width:min(320px,calc(100vw - 32px));box-shadow:0 8px 32px rgba(0,0,0,.5);display:none}.coin-dropdown.open{display:block}
+html.light-mode .coin-dropdown{box-shadow:0 8px 32px rgba(0,0,0,.08)}.coin-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:260px;overflow-y:auto}
+.coin-item{display:flex;align-items:center;gap:7px;cursor:pointer;padding:5px 8px;border-radius:7px;min-width:0}.coin-item:hover{background:rgba(0,229,160,.08)}
+.coin-item input{width:14px;height:14px;accent-color:var(--g);flex-shrink:0}.coin-item label{font-size:11px;color:var(--txt);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.coin-actions{display:flex;gap:6px;margin-top:10px;padding-top:8px;border-top:1px solid var(--bor)}.coin-act-btn{flex:1;background:rgba(0,229,160,.1);border:1px solid rgba(0,229,160,.25);color:var(--g);border-radius:6px;padding:5px;font-size:10px;font-weight:600;cursor:pointer;font-family:'IBM Plex Sans Arabic',sans-serif}.coin-act-btn:hover{background:rgba(0,229,160,.18)}
+
 /* CHARTS SECTION */
 .charts-section{display:none;padding:20px 24px;border-top:1px solid var(--bor);background:var(--sur)}
 html.light-mode .charts-section{background:rgba(255,255,255,0.5)}
@@ -490,6 +499,18 @@ button,input,select{touch-action:manipulation}
   <button class="btn btn-charts" id="chartsBtn" onclick="toggleCharts()" style="margin-right:8px">📊 الرسوم البيانية</button>
   <button class="btn btn-reports" id="reportsBtn" onclick="toggleReports()" style="margin-right:8px">📋 التقارير</button>
 
+  <!-- Coin Toggle -->
+  <div class="coin-toggle-wrap">
+    <button class="btn btn-coins" type="button" onclick="toggleCoinDropdown(event)">🪙 العملات</button>
+    <div class="coin-dropdown" id="coinDropdown">
+      <div class="col-dropdown-title">إظهار / إخفاء العملات</div>
+      <div class="coin-grid" id="coinGrid"></div>
+      <div class="coin-actions">
+        <button class="coin-act-btn" type="button" onclick="setAllCoins(true)">إظهار الكل</button>
+        <button class="coin-act-btn" type="button" onclick="setAllCoins(false)">إخفاء الكل</button>
+      </div>
+    </div>
+  </div>
   <!-- Column Toggle -->
   <div class="col-toggle-wrap" style="margin-right:auto">
     <button class="btn btn-cols" onclick="toggleColDropdown(event)">⚙️ الأعمدة</button>
@@ -569,6 +590,14 @@ const cmcLogo=sym=>`https://s2.coinmarketcap.com/static/img/coins/64x64/${CMC[sy
 const cmcLink=sym=>`https://coinmarketcap.com/currencies/${CMC[sym]?.slug||sym.toLowerCase()}/`;
 
 let coins=[],lp={},prevLp={},pricesLoaded=false,sortCol=-1,sortAsc=true,filt='all';
+const COIN_PREF_KEY='cryptotracker:hidden-coins:v1';let hiddenCoins=new Set();
+function loadCoinPreferences(){try{const saved=JSON.parse(localStorage.getItem(COIN_PREF_KEY)||'[]');hiddenCoins=new Set(Array.isArray(saved)?saved.filter(sym=>typeof sym==='string'):[]);}catch(error){hiddenCoins=new Set();}}
+function saveCoinPreferences(){localStorage.setItem(COIN_PREF_KEY,JSON.stringify([...hiddenCoins]));}
+function buildCoinGrid(){const grid=document.getElementById('coinGrid');if(!grid)return;grid.innerHTML='';[...coins].sort((a,b)=>a.sym.localeCompare(b.sym)).forEach(coin=>{const item=document.createElement('div');item.className='coin-item';const cb=document.createElement('input');cb.type='checkbox';cb.id='cb_coin_'+coin.sym;cb.checked=!hiddenCoins.has(coin.sym);cb.onchange=()=>toggleCoin(coin.sym,cb.checked);const label=document.createElement('label');label.htmlFor=cb.id;label.textContent=coin.sym;item.appendChild(cb);item.appendChild(label);grid.appendChild(item);});}
+function toggleCoin(sym,show){if(show)hiddenCoins.delete(sym);else hiddenCoins.add(sym);saveCoinPreferences();render();}
+function toggleCoinDropdown(e){e.stopPropagation();const dd=document.getElementById('coinDropdown');if(!dd.classList.contains('open'))buildCoinGrid();dd.classList.toggle('open');}
+function setAllCoins(show){if(show)hiddenCoins.clear();else coins.forEach(coin=>hiddenCoins.add(coin.sym));buildCoinGrid();saveCoinPreferences();render();}
+
 
 // ── COLUMN VISIBILITY ──────────────────────────────────────────────
 const COL_DEFS = [
@@ -637,6 +666,8 @@ function applyColVisibility(){
 
 function toggleColDropdown(e){
   e.stopPropagation();
+  const coinDd=document.getElementById('coinDropdown');
+  if(coinDd && !coinDd.closest('.coin-toggle-wrap').contains(e.target)) coinDd.classList.remove('open');
   const dd = document.getElementById('colDropdown');
   if(!dd.classList.contains('open')) buildColGrid();
   dd.classList.toggle('open');
@@ -665,6 +696,9 @@ function setStatus(type,msg){
   document.getElementById('statusDot').className='dot '+(type==='ok'?'dok':type==='err'?'derr':'dwait');
   document.getElementById('statusTxt').textContent=msg;
 }
+
+// Restore saved coin visibility preferences.
+loadCoinPreferences();
 
 // Restore the user's last column visibility choices on every visit.
 loadColumnPreferences();
@@ -811,6 +845,7 @@ function rowCalc(c){
 }
 
 function buildSectorFilters(){
+  buildCoinGrid();
   const sectors=new Set(coins.map(c=>c.sector).filter(s=>s&&s!=='—'));
   const container=document.getElementById('sectorFilters');
   container.innerHTML='';
@@ -866,6 +901,7 @@ function buildSectorFilters(){
 function getFiltered(){
   const q=document.getElementById('srch').value.toLowerCase();
   return coins.map(rowCalc).filter(c=>{
+    if(hiddenCoins.has(c.sym)) return false;
     if(q&&!c.sym.toLowerCase().includes(q)) return false;
     if(filt==='profit') return c.pl!=null&&c.pl>0;
     if(filt==='loss')   return c.pl!=null&&c.pl<0;    if(filt.startsWith('sector:')) return c.sector===filt.substring(7);    return true;
