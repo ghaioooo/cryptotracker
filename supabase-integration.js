@@ -89,7 +89,8 @@
     const userLabel = document.createElement('span');
     userLabel.id = 'ghUserLabel';
     userLabel.style.cssText = 'font-size:11px;color:var(--mut);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
-    userLabel.textContent = user.email || 'حساب مسجل';
+    userLabel.textContent = (user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name || user.user_metadata.username)) || user.email || 'حساب مسجل';
+    userLabel.title = user.email || userLabel.textContent;
     const button = document.createElement('button');
     button.id = 'ghSignOut';
     button.className = 'btn';
@@ -307,12 +308,12 @@
 
   window.resetTransactionEditor=resetTransactionEditor;
 
-  async function loadTransactions() {
+  let transactionHistoryRows = [];
+
+  function renderTransactionHistory(rows) {
     const body=document.getElementById('transactionsBody');
-    if(!body||!activeUserId)return;
-    const {data,error}=await db.from('portfolio_transactions').select('*').eq('user_id',activeUserId).order('executed_at',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false});
-    if(error)throw error;
-    body.innerHTML=(data||[]).map(tx=>{
+    if(!body)return;
+    body.innerHTML=(rows||[]).map(tx=>{
       const isOpening=String(tx.notes||'').startsWith('Imported from crypto plan 2026');
       const date=tx.executed_at?new Date(tx.executed_at).toLocaleDateString('en-CA'):'رصيد افتتاحي';
       const side=tx.side==='buy'?'شراء':'بيع';
@@ -320,7 +321,61 @@
         ? '<span title="صفقة رصيد افتتاحي مستورد؛ لا يمكن تعديلها من هذه الواجهة" style="color:var(--mut)">رصيد افتتاحي</span>'
         : `<button type="button" class="btn btn-file" style="padding:5px 8px" onclick="editTransaction('${tx.id}')">تعديل</button> <button type="button" class="btn" style="padding:5px 8px;background:rgba(255,77,109,.12);color:var(--r)" onclick="deleteTransaction('${tx.id}')">حذف</button>`;
       return `<tr><td>${date}</td><td>${side}</td><td>${safe(tx.symbol)}</td><td>${formatNumber(tx.price_usdt, 12)}</td><td>${formatNumber(tx.quantity, 12)}</td><td>${formatNumber(tx.gross_usdt, 2, 2)}</td><td>${formatNumber(tx.fee_usdt || 0, 4)}</td><td>${safe(tx.notes||'')}</td><td>${actions}</td></tr>`;
-    }).join('')||'<tr><td colspan="9">لا توجد صفقات.</td></tr>';
+    }).join('')||'<tr><td colspan="9">لا توجد صفقات ضمن الفترة المحددة.</td></tr>';
+    const count=document.getElementById('txDateCount');
+    if(count)count.textContent='عدد الصفقات: '+(rows||[]).length+' / '+transactionHistoryRows.length;
+  }
+
+  function filterTransactionHistory() {
+    const preset=document.getElementById('txDatePreset');
+    if(!preset)return;
+    const mode=preset.value;
+    const fromInput=document.getElementById('txDateFrom');
+    const toInput=document.getElementById('txDateTo');
+    document.querySelectorAll('.tx-custom-date').forEach(el=>el.style.display=mode==='custom'?'block':'none');
+    const now=new Date();
+    const today=now.toLocaleDateString('en-CA');
+    let from='',to=today;
+    if(mode==='today')from=today;
+    else if(mode==='7'||mode==='30'){
+      const start=new Date(now);
+      start.setDate(start.getDate()-Number(mode)+1);
+      from=start.toLocaleDateString('en-CA');
+    }else if(mode==='month'){
+      from=new Date(now.getFullYear(),now.getMonth(),1).toLocaleDateString('en-CA');
+    }else if(mode==='custom'){
+      from=fromInput.value;
+      to=toInput.value||'9999-12-31';
+    }
+    let rows=transactionHistoryRows;
+    if(mode!=='all'){
+      rows=rows.filter(tx=>{
+        if(!tx.executed_at)return false;
+        const day=new Date(tx.executed_at).toLocaleDateString('en-CA');
+        return (!from||day>=from)&&(!to||day<=to);
+      });
+    }
+    renderTransactionHistory(rows);
+  }
+  window.filterTransactionHistory=filterTransactionHistory;
+
+  function resetTransactionDateFilter(){
+    const preset=document.getElementById('txDatePreset');
+    if(preset)preset.value='all';
+    const from=document.getElementById('txDateFrom'),to=document.getElementById('txDateTo');
+    if(from)from.value='';
+    if(to)to.value='';
+    filterTransactionHistory();
+  }
+  window.resetTransactionDateFilter=resetTransactionDateFilter;
+
+  async function loadTransactions() {
+    const body=document.getElementById('transactionsBody');
+    if(!body||!activeUserId)return;
+    const {data,error}=await db.from('portfolio_transactions').select('*').eq('user_id',activeUserId).order('executed_at',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false});
+    if(error)throw error;
+    transactionHistoryRows=data||[];
+    filterTransactionHistory();
   }
 
   async function editTransaction(id) {
