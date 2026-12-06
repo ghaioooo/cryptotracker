@@ -54,7 +54,7 @@ html.light-mode .btn-file:hover{background:rgba(124,58,237,0.15)}
 html.light-mode .btn-price{background:rgba(0,157,92,0.08)}
 html.light-mode .btn-price:hover{background:rgba(0,157,92,0.15)}
 .btn:disabled{opacity:0.45;pointer-events:none}
-.btn-theme{background:rgba(157,111,255,0.12);border:1px solid rgba(157,111,255,0.35);color:var(--p);display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;min-width:30px;padding:0;border-radius:8px}
+.btn-theme{background:rgba(157,111,255,0.12);border:1px solid rgba(157,111,255,0.35);color:var(--p);display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;min-width:28px;padding:0;border-radius:7px;flex:0 0 28px}
 .btn-theme:hover{background:rgba(157,111,255,0.22)}
 .theme-icon{font-size:15px;line-height:1}
 .spin{display:inline-block;animation:spin .7s linear infinite}
@@ -414,6 +414,9 @@ button,input,select{touch-action:manipulation}
       <button class="btn btn-price" id="priceBtn" onclick="fetchPrices()" disabled>
         <span id="priceIco">🔄</span> تحديث الأسعار
       </button>
+      <button class="btn btn-theme" id="themeBtn" type="button" onclick="toggleTheme()" title="تبديل الوضع النهاري/الليلي" aria-label="تبديل الوضع النهاري/الليلي">
+        <span class="theme-icon" id="themeIcon">🌙</span>
+      </button>
     </div>
   </div>
   <div class="upd" id="updLine">—</div>
@@ -552,9 +555,6 @@ button,input,select{touch-action:manipulation}
     </label>
     <button class="btn btn-file" type="button" onclick="resetTransactionDateFilter()" style="min-height:38px">إعادة ضبط</button>
     <span id="txDateCount" style="font-size:11px;color:var(--mut);padding:8px 2px">—</span>
-    <button class="btn btn-theme" id="themeBtn" type="button" onclick="toggleTheme()" title="تبديل الوضع النهاري/الليلي" aria-label="تبديل الوضع النهاري/الليلي">
-      <span class="theme-icon" id="themeIcon">🌙</span>
-    </button>
   </div>
   <div style="overflow-x:auto"><table style="min-width:850px;width:100%"><thead><tr><th>التاريخ</th><th>النوع</th><th>العملة</th><th>السعر</th><th>الكمية</th><th>الإجمالي</th><th>الرسوم</th><th>ملاحظات</th><th>الإجراءات</th></tr></thead><tbody id="transactionsBody"><tr><td colspan="8">تحميل الصفقات...</td></tr></tbody></table></div>
 </section>
