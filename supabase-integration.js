@@ -86,16 +86,23 @@
   function addSignOutButton(user) {
     const row = document.querySelector('.hdr .btn-row');
     if (!row || document.getElementById('ghSignOut')) return;
-    const userLabel = document.createElement('span');
-    userLabel.id = 'ghUserLabel';
-    userLabel.style.cssText = 'font-size:11px;color:var(--mut);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
-    userLabel.textContent = (user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name || user.user_metadata.username)) || user.email || 'حساب مسجل';
-    userLabel.title = user.email || userLabel.textContent;
+
+    const accountBox = document.createElement('div');
+    accountBox.id = 'ghAccountBox';
+    accountBox.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0';
+
     const button = document.createElement('button');
     button.id = 'ghSignOut';
     button.className = 'btn';
     button.type = 'button';
     button.textContent = 'تسجيل الخروج';
+
+    const emailLabel = document.createElement('span');
+    emailLabel.id = 'ghUserEmail';
+    emailLabel.textContent = user.email || 'حساب مسجل';
+    emailLabel.title = user.email || '';
+    emailLabel.style.cssText = 'display:block;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;line-height:1.3;color:var(--mut);direction:ltr;text-align:center';
+
     button.addEventListener('click', async () => {
       button.disabled = true;
       const { error } = await db.auth.signOut();
@@ -106,8 +113,10 @@
         location.reload();
       }
     });
-    row.append(userLabel, button);
-    const excelButton = document.querySelector('button[onclick*=\"fileInput\"]');
+
+    accountBox.append(button, emailLabel);
+    row.append(accountBox);
+    const excelButton = document.querySelector('button[onclick*="fileInput"]');
     if (excelButton) excelButton.style.display = 'none';
   }
 
