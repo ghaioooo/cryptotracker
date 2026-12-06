@@ -414,9 +414,6 @@ button,input,select{touch-action:manipulation}
       <button class="btn btn-price" id="priceBtn" onclick="fetchPrices()" disabled>
         <span id="priceIco">🔄</span> تحديث الأسعار
       </button>
-      <button class="btn btn-theme" id="themeBtn" onclick="toggleTheme()" title="تبديل الوضع النهاري/الليلي" aria-label="تبديل الوضع النهاري/الليلي">
-        <span class="theme-icon" id="themeIcon">🌙</span>
-      </button>
     </div>
   </div>
   <div class="upd" id="updLine">—</div>
@@ -526,6 +523,16 @@ button,input,select{touch-action:manipulation}
   <summary>📋 سجل الصفقات</summary>
 <section id="transactionsPanel" style="display:none;margin:16px 24px;padding:18px;background:var(--sur);border:1px solid var(--bor);border-radius:12px">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px"><h2 style="font-size:16px">سجل الصفقات</h2><button class="btn btn-file" onclick="toggleTransactions()">العودة إلى المحفظة</button></div>
+  <form id="transactionForm" onsubmit="saveTransaction(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px">
+    <label class="tx-label">نوع العملية<select id="txSide" required><option value="buy">شراء</option><option value="sell">بيع مقابل USDT</option></select></label>
+    <label class="tx-label">العملة<input id="txSymbol" required maxlength="20" placeholder="اكتب رمز العملة مثل B..." list="txCoinSuggestions" autocomplete="off"><datalist id="txCoinSuggestions"></datalist><small id="txCoinBalance" class="tx-balance">ابدأ بكتابة اسم العملة لعرض الاقتراحات ورصيدك</small></label>
+    <label class="tx-label">التاريخ<input id="txDate" type="date" required min="2026-12-05"></label>
+    <label class="tx-label">سعر التنفيذ USDT<input id="txPrice" type="text" inputmode="decimal" autocomplete="off" placeholder="مثال: 1,250.50" required></label>
+    <label class="tx-label">الكمية<input id="txQuantity" type="text" inputmode="decimal" autocomplete="off" placeholder="مثال: 1,250.50" required></label>
+    <label class="tx-label">الرسوم USDT<input id="txFee" type="text" inputmode="decimal" autocomplete="off" value="0"></label>
+    <label class="tx-label" style="grid-column:1/-1">ملاحظات<input id="txNotes" maxlength="500"></label>
+    <button class="btn btn-price" type="submit" id="txSubmit">حفظ الصفقة</button><button class="btn btn-file" type="button" id="txCancelEdit" onclick="resetTransactionEditor()" style="display:none">إلغاء التعديل</button><div id="txMessage" role="status" style="font-size:12px"></div>
+  </form>
   <div class="tx-date-filters" style="display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:0 0 16px;padding:12px;background:var(--sur2);border:1px solid var(--bor);border-radius:10px">
     <label class="tx-label" style="min-width:180px;flex:1">الفترة
       <select id="txDatePreset" onchange="filterTransactionHistory()" style="width:100%;min-height:38px">
@@ -545,17 +552,10 @@ button,input,select{touch-action:manipulation}
     </label>
     <button class="btn btn-file" type="button" onclick="resetTransactionDateFilter()" style="min-height:38px">إعادة ضبط</button>
     <span id="txDateCount" style="font-size:11px;color:var(--mut);padding:8px 2px">—</span>
+    <button class="btn btn-theme" id="themeBtn" type="button" onclick="toggleTheme()" title="تبديل الوضع النهاري/الليلي" aria-label="تبديل الوضع النهاري/الليلي">
+      <span class="theme-icon" id="themeIcon">🌙</span>
+    </button>
   </div>
-  <form id="transactionForm" onsubmit="saveTransaction(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px">
-    <label class="tx-label">نوع العملية<select id="txSide" required><option value="buy">شراء</option><option value="sell">بيع مقابل USDT</option></select></label>
-    <label class="tx-label">العملة<input id="txSymbol" required maxlength="20" placeholder="اكتب رمز العملة مثل B..." list="txCoinSuggestions" autocomplete="off"><datalist id="txCoinSuggestions"></datalist><small id="txCoinBalance" class="tx-balance">ابدأ بكتابة اسم العملة لعرض الاقتراحات ورصيدك</small></label>
-    <label class="tx-label">التاريخ<input id="txDate" type="date" required min="2026-12-05"></label>
-    <label class="tx-label">سعر التنفيذ USDT<input id="txPrice" type="text" inputmode="decimal" autocomplete="off" placeholder="مثال: 1,250.50" required></label>
-    <label class="tx-label">الكمية<input id="txQuantity" type="text" inputmode="decimal" autocomplete="off" placeholder="مثال: 1,250.50" required></label>
-    <label class="tx-label">الرسوم USDT<input id="txFee" type="text" inputmode="decimal" autocomplete="off" value="0"></label>
-    <label class="tx-label" style="grid-column:1/-1">ملاحظات<input id="txNotes" maxlength="500"></label>
-    <button class="btn btn-price" type="submit" id="txSubmit">حفظ الصفقة</button><button class="btn btn-file" type="button" id="txCancelEdit" onclick="resetTransactionEditor()" style="display:none">إلغاء التعديل</button><div id="txMessage" role="status" style="font-size:12px"></div>
-  </form>
   <div style="overflow-x:auto"><table style="min-width:850px;width:100%"><thead><tr><th>التاريخ</th><th>النوع</th><th>العملة</th><th>السعر</th><th>الكمية</th><th>الإجمالي</th><th>الرسوم</th><th>ملاحظات</th><th>الإجراءات</th></tr></thead><tbody id="transactionsBody"><tr><td colspan="8">تحميل الصفقات...</td></tr></tbody></table></div>
 </section>
 </details>
