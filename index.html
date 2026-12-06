@@ -238,6 +238,22 @@ html.light-mode .chart-card{background:rgba(255,255,255,0.8);box-shadow:0 4px 12
 .btn-alerts:hover{background:rgba(255,77,109,0.22)}
 .btn-small{padding:6px 12px;font-size:11px}
 
+/* COLLAPSIBLE SECTIONS */
+.section-accordion{margin:12px 24px;border:1px solid var(--bor);border-radius:11px;background:var(--sur);overflow:hidden}
+.section-accordion>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer;user-select:none;font-size:13px;font-weight:700;color:var(--txt);background:var(--sur2);transition:background .2s}
+.section-accordion>summary::-webkit-details-marker{display:none}
+.section-accordion>summary::after{content:'＋';margin-right:auto;color:var(--c);font-size:18px;font-weight:400}
+.section-accordion[open]>summary::after{content:'−'}
+.section-accordion>summary:hover{background:rgba(77,159,255,.08)}
+.accordion-content{padding:14px 16px}
+.section-accordion .adv-stats-section,.section-accordion .charts-section,.section-accordion .reports-section,.section-accordion .alerts-section{margin:0;padding:0;border:0;border-radius:0;background:transparent}
+.section-accordion .adv-stats-title,.section-accordion .charts-title,.section-accordion .reports-header,.section-accordion .alerts-title{display:none}
+.section-accordion .charts-section{display:block}
+.section-accordion .alerts-config{padding:0;margin-top:10px}
+#transactionsAccordion{margin:12px 24px}
+#transactionsAccordion #transactionsPanel{margin:0!important;border:0!important;border-radius:0!important}
+@media(max-width:768px){.section-accordion{margin:10px 12px}#transactionsAccordion{margin:10px 12px}.accordion-content{padding:12px}}
+
 /* ADVANCED STATS */
 .adv-stats-section{padding:16px 24px;background:var(--sur);border-bottom:1px solid var(--bor)}
 html.light-mode .adv-stats-section{background:rgba(255,255,255,0.6)}
@@ -436,8 +452,9 @@ button,input,select{touch-action:manipulation}
 </div>
 
 <!-- ADVANCED STATS SECTION -->
-<div class="adv-stats-section">
-  <div class="adv-stats-title">📊 الإحصائيات المتقدمة</div>
+<details class="section-accordion" id="advancedStatsAccordion">
+  <summary>📊 الإحصائيات المتقدمة</summary>
+  <div class="accordion-content"><div class="adv-stats-section">
   <div class="adv-stats-grid">
     <div class="adv-stat-card">
       <div class="adv-stat-label">🏆 أفضل أداء</div>
@@ -460,36 +477,33 @@ button,input,select{touch-action:manipulation}
       <div class="adv-stat-sub" id="totalProfitPct"></div>
     </div>
   </div>
-</div>
+  </div>
+</details>
 
-<!-- ALERTS SECTION -->
-<div class="alerts-section" id="alertsSection" style="display:none;">
-  <div class="alerts-title">
-    <span>🔔 التنبيهات والتحذيرات</span>
-    <button class="btn btn-small" onclick="closeAlerts()" style="margin-right:auto">✕ إغلاق</button>
+<!-- ALERTS ACCORDION -->
+<details class="section-accordion" id="alertsAccordion">
+  <summary>🔔 التنبيهات والتحذيرات والإعدادات</summary>
+  <div class="accordion-content">
+    <div class="alerts-section" id="alertsSection" style="display:block;">
+      <div class="alerts-list" id="alertsList"><div class="alert-empty">لا توجد تنبيهات حالياً</div></div>
+    </div>
+    <div class="alerts-config">
+      <button class="btn btn-alerts" id="alertsBtn" type="button" onclick="toggleAlertSettings()">⚙️ إعدادات التنبيهات</button>
+      <div class="alerts-modal" id="alertsModal" style="display:none">
+        <div class="alerts-modal-title">إعدادات التنبيهات</div>
+        <label>حد التغير خلال 24h (%):</label>
+        <input type="number" id="changeThreshold" value="3" min="0" max="100" style="width:80px">
+        <button class="btn btn-small" onclick="saveAlertSettings()">حفظ الإعدادات</button>
+      </div>
+    </div>
   </div>
-  <div class="alerts-list" id="alertsList">
-    <div class="alert-empty">لا توجد تنبيهات حالياً</div>
-  </div>
-</div>
+</details>
 
-<!-- ALERTS CONFIG -->
-<div class="alerts-config">
-  <button class="btn btn-alerts" id="alertsBtn" onclick="toggleAlerts()">🔔 التنبيهات</button>
-  <div class="alerts-modal" id="alertsModal" style="display:none">
-    <div class="alerts-modal-title">إعدادات التنبيهات</div>
-      <label>حد التغير خلال 24h (%):</label>
-      <input type="number" id="changeThreshold" value="3" min="0" max="100" style="width:80px">
-    <button class="btn btn-small" onclick="saveAlertSettings()">حفظ الإعدادات</button>
-  </div>
-</div>
-
-<!-- REPORTS SECTION -->
-<div class="reports-section" id="reportsSection" style="display:none">
-  <div class="reports-header">
-    <div class="reports-title">📋 التقارير الشاملة</div>
-    <button class="btn btn-small" onclick="closeReports()" style="margin-right:auto">✕ إغلاق</button>
-  </div>
+<!-- REPORTS ACCORDION -->
+<details class="section-accordion" id="reportsAccordion">
+  <summary>📋 التقارير الشاملة</summary>
+  <div class="accordion-content">
+<div class="reports-section" id="reportsSection" style="display:block">
   <div class="reports-tabs">
     <button class="report-tab active" onclick="showReport('performance')">الأداء</button>
     <button class="report-tab" onclick="showReport('allocation')">التوزيع</button>
@@ -497,12 +511,16 @@ button,input,select{touch-action:manipulation}
   </div>
   <div class="report-content" id="reportContent"></div>
 </div>
+  </div>
+</details>
 
 <div class="status" id="statusBar">
   <div class="dot dwait" id="statusDot"></div>
   <span id="statusTxt">في انتظار تحميل ملف Excel...</span>
 </div>
 
+<details class="section-accordion" id="transactionsAccordion" ontoggle="syncTransactionsAccordion()">
+  <summary>📋 سجل الصفقات</summary>
 <section id="transactionsPanel" style="display:none;margin:16px 24px;padding:18px;background:var(--sur);border:1px solid var(--bor);border-radius:12px">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px"><h2 style="font-size:16px">سجل الصفقات</h2><button class="btn btn-file" onclick="toggleTransactions()">العودة إلى المحفظة</button></div>
   <form id="transactionForm" onsubmit="saveTransaction(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px">
@@ -517,6 +535,7 @@ button,input,select{touch-action:manipulation}
   </form>
   <div style="overflow-x:auto"><table style="min-width:850px;width:100%"><thead><tr><th>التاريخ</th><th>النوع</th><th>العملة</th><th>السعر</th><th>الكمية</th><th>الإجمالي</th><th>الرسوم</th><th>ملاحظات</th><th>الإجراءات</th></tr></thead><tbody id="transactionsBody"><tr><td colspan="8">تحميل الصفقات...</td></tr></tbody></table></div>
 </section>
+</details>
 <div class="ctrl portfolio-controls">
   <button class="btn btn-file" type="button" onclick="toggleTransactions()">📋 سجل الصفقات</button>
   <button class="btn btn-charts" id="chartsBtn" type="button" onclick="toggleCharts()">📊 الرسوم البيانية</button>
@@ -544,9 +563,11 @@ button,input,select{touch-action:manipulation}
   <div class="sector-filter-row"><span class="filter-caption">تصفية حسب القطاع</span><div id="sectorFilters"></div></div>
 </div>
 <div class="twrap"><table><colgroup id="colgroup"><col data-col="0"><col data-col="1"><col data-col="2"><col data-col="3"><col data-col="4"><col data-col="5"><col data-col="6"><col data-col="7"><col data-col="8"><col data-col="9"><col data-col="10"></colgroup><thead><tr><th data-col="0" onclick="srt(0)">العملة</th><th data-col="1" onclick="srt(1)">الكمية</th><th data-col="2" onclick="srt(2)">الاستثمار</th><th data-col="3" onclick="srt(3)">متوسط الشراء</th><th data-col="4" onclick="srt(4)">السعر الحالي</th><th data-col="5" onclick="srt(5)">القيمة الحالية</th><th data-col="6" onclick="srt(6)">الربح/الخسارة</th><th data-col="7" onclick="srt(7)">نسبة الربح %</th><th data-col="8" onclick="srt(8)">التغيير 24h</th><th data-col="9" onclick="srt(9)">التوزيع الحالي</th><th data-col="10" onclick="srt(10)">القطاع</th></tr></thead><tbody id="tbody"><tr class="sk"><td colspan="11">جاري تحميل المحفظة...</td></tr></tbody><tfoot id="tfoot"></tfoot></table></div>
-<!-- CHARTS SECTION -->
-<div class="charts-section" id="chartsSection">
-  <div class="charts-title">📊 الرسوم البيانية التحليلية</div>
+<!-- CHARTS ACCORDION -->
+<details class="section-accordion" id="chartsAccordion">
+  <summary>📊 الرسوم البيانية التحليلية</summary>
+  <div class="accordion-content">
+<div class="charts-section show" id="chartsSection">
   <div class="charts-grid">
     <!-- Capital Allocation Chart -->
     <div class="chart-card">
@@ -571,6 +592,8 @@ button,input,select{touch-action:manipulation}
     </div>
   </div>
 </div>
+  </div>
+</details>
 
 <script>
 const BN={BTC:'BTCUSDT',SOL:'SOLUSDT',FET:'FETUSDT',ADA:'ADAUSDT',LINK:'LINKUSDT',
@@ -980,15 +1003,21 @@ function srt(col){
   });
   render();
 }
-function toggleTransactions(){
-  const panel=document.getElementById('transactionsPanel');
-  const show=panel.style.display==='none'||!panel.style.display;
-  panel.style.display=show?'block':'none';
+function syncTransactionsAccordion(){
+  const accordion=document.getElementById('transactionsAccordion');
+  const show=accordion.open;
+  document.getElementById('transactionsPanel').style.display=show?'block':'none';
   document.querySelector('.ctrl').style.display=show?'none':'flex';
   document.querySelector('.twrap').style.display=show?'none':'block';
-  document.getElementById('chartsSection').style.display=show?'none':'';
-  document.getElementById('reportsSection').style.display='none';
-  if(show&&window.loadTransactions)window.loadTransactions().catch(err=>{document.getElementById('transactionsBody').innerHTML='<tr><td colspan="8">'+err.message+'</td></tr>';});
+  if(show&&window.loadTransactions&&!accordion.dataset.loaded){
+    window.loadTransactions().then(()=>{accordion.dataset.loaded='1';}).catch(err=>{
+      document.getElementById('transactionsBody').innerHTML='<tr><td colspan="8">'+err.message+'</td></tr>';
+    });
+  }
+}
+function toggleTransactions(){
+  const accordion=document.getElementById('transactionsAccordion');
+  accordion.open=!accordion.open;
 }
 
 function sf(f,btn){
@@ -1075,7 +1104,7 @@ function displayAlerts(){
   const alertsList=document.getElementById('alertsList');
   if(alerts.length===0){
     alertsList.innerHTML='<div class="alert-empty">لا توجد تنبيهات حالياً</div>';
-    document.getElementById('alertsSection').style.display='none';
+    document.getElementById('alertsSection').style.display='block';
     return;
   }
   
@@ -1088,13 +1117,12 @@ function displayAlerts(){
 }
 
 function toggleAlerts(){
-  const section=document.getElementById('alertsSection');
-  if(section.style.display==='block'){
-    section.style.display='none';
-  } else {
-    displayAlerts();
-    section.style.display='block';
-  }
+  const accordion=document.getElementById('alertsAccordion');
+  accordion.open=!accordion.open;
+  if(accordion.open) displayAlerts();
+}
+function toggleAlertSettings(){
+  document.getElementById('alertsModal').classList.toggle('show');
 }
 
 function saveAlertSettings(){
@@ -1105,17 +1133,17 @@ function saveAlertSettings(){
 }
 
 function closeAlerts(){
-  document.getElementById('alertsSection').style.display='none';
+  document.getElementById('alertsAccordion').open=false;
 }
 
 function toggleReports(){
-  const section=document.getElementById('reportsSection');
-  section.style.display=section.style.display==='none'?'block':'none';
-  if(section.style.display==='block') generatePerformanceReport();
+  const accordion=document.getElementById('reportsAccordion');
+  accordion.open=!accordion.open;
+  if(accordion.open) generatePerformanceReport();
 }
 
 function closeReports(){
-  document.getElementById('reportsSection').style.display='none';
+  document.getElementById('reportsAccordion').open=false;
 }
 
 function showReport(type){
@@ -1201,11 +1229,9 @@ document.addEventListener('DOMContentLoaded',function(){
 let charts={};
 
 function toggleCharts(){
-  const section=document.getElementById('chartsSection');
-  const btn=document.getElementById('chartsBtn');
-  section.classList.toggle('show');
-  btn.classList.toggle('on');
-  if(section.classList.contains('show')) initCharts();
+  const accordion=document.getElementById('chartsAccordion');
+  accordion.open=!accordion.open;
+  if(accordion.open) initCharts();
 }
 
 function initCharts(){
