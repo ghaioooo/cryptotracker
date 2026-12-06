@@ -1122,13 +1122,14 @@ function toggleAlerts(){
   if(accordion.open) displayAlerts();
 }
 function toggleAlertSettings(){
-  document.getElementById('alertsModal').classList.toggle('show');
+  const modal=document.getElementById('alertsModal');
+  modal.style.display=modal.style.display==='block'?'none':'block';
 }
 
 function saveAlertSettings(){
   alertSettings.changeThreshold=+document.getElementById('changeThreshold').value;
   localStorage.setItem('alertSettings',JSON.stringify(alertSettings));
-  document.getElementById('alertsModal').classList.remove('show');
+  document.getElementById('alertsModal').style.display='none';
   updateAdvancedStats();
 }
 
