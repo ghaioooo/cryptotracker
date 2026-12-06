@@ -239,6 +239,10 @@ html.light-mode .chart-card{background:rgba(255,255,255,0.8);box-shadow:0 4px 12
 .btn-small{padding:6px 12px;font-size:11px}
 
 /* COLLAPSIBLE SECTIONS */
+.portfolio-tools-accordion{margin:12px 24px}
+.portfolio-tools-accordion .accordion-content{padding:12px}
+.portfolio-tools-accordion .ctrl{margin:0}
+@media(max-width:768px){.portfolio-tools-accordion{margin:10px 12px}}
 .section-accordion{margin:12px 24px;border:1px solid var(--bor);border-radius:11px;background:var(--sur);overflow:hidden}
 .section-accordion>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer;user-select:none;font-size:13px;font-weight:700;color:var(--txt);background:var(--sur2);transition:background .2s}
 .section-accordion>summary::-webkit-details-marker{display:none}
@@ -536,6 +540,9 @@ button,input,select{touch-action:manipulation}
   <div style="overflow-x:auto"><table style="min-width:850px;width:100%"><thead><tr><th>التاريخ</th><th>النوع</th><th>العملة</th><th>السعر</th><th>الكمية</th><th>الإجمالي</th><th>الرسوم</th><th>ملاحظات</th><th>الإجراءات</th></tr></thead><tbody id="transactionsBody"><tr><td colspan="8">تحميل الصفقات...</td></tr></tbody></table></div>
 </section>
 </details>
+<details class="section-accordion portfolio-tools-accordion" id="portfolioToolsAccordion">
+  <summary>🧰 أدوات المحفظة</summary>
+  <div class="accordion-content">
 <div class="ctrl portfolio-controls">
   <button class="btn btn-file" type="button" onclick="toggleTransactions()">📋 سجل الصفقات</button>
   <button class="btn btn-charts" id="chartsBtn" type="button" onclick="toggleCharts()">📊 الرسوم البيانية</button>
@@ -562,6 +569,8 @@ button,input,select{touch-action:manipulation}
   </div>
   <div class="sector-filter-row"><span class="filter-caption">تصفية حسب القطاع</span><div id="sectorFilters"></div></div>
 </div>
+  </div>
+</details>
 <div class="twrap"><table><colgroup id="colgroup"><col data-col="0"><col data-col="1"><col data-col="2"><col data-col="3"><col data-col="4"><col data-col="5"><col data-col="6"><col data-col="7"><col data-col="8"><col data-col="9"><col data-col="10"></colgroup><thead><tr><th data-col="0" onclick="srt(0)">العملة</th><th data-col="1" onclick="srt(1)">الكمية</th><th data-col="2" onclick="srt(2)">الاستثمار</th><th data-col="3" onclick="srt(3)">متوسط الشراء</th><th data-col="4" onclick="srt(4)">السعر الحالي</th><th data-col="5" onclick="srt(5)">القيمة الحالية</th><th data-col="6" onclick="srt(6)">الربح/الخسارة</th><th data-col="7" onclick="srt(7)">نسبة الربح %</th><th data-col="8" onclick="srt(8)">التغيير 24h</th><th data-col="9" onclick="srt(9)">التوزيع الحالي</th><th data-col="10" onclick="srt(10)">القطاع</th></tr></thead><tbody id="tbody"><tr class="sk"><td colspan="11">جاري تحميل المحفظة...</td></tr></tbody><tfoot id="tfoot"></tfoot></table></div>
 <!-- CHARTS ACCORDION -->
 <details class="section-accordion" id="chartsAccordion">
