@@ -89,7 +89,12 @@
 
     const accountBox = document.createElement('div');
     accountBox.id = 'ghAccountBox';
-    accountBox.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0';
+
+    const actions = document.createElement('div');
+    actions.id = 'ghAccountActions';
+
+    const themeButton = document.getElementById('themeBtn');
+    if (themeButton) actions.append(themeButton);
 
     const button = document.createElement('button');
     button.id = 'ghSignOut';
@@ -114,7 +119,8 @@
       }
     });
 
-    accountBox.append(button, emailLabel);
+    actions.append(button);
+    accountBox.append(actions, emailLabel);
     row.append(accountBox);
     const excelButton = document.querySelector('button[onclick*="fileInput"]');
     if (excelButton) excelButton.style.display = 'none';
