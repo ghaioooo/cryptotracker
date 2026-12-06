@@ -660,6 +660,7 @@ const cmcLogo=sym=>`https://s2.coinmarketcap.com/static/img/coins/64x64/${CMC[sy
 const cmcLink=sym=>`https://coinmarketcap.com/currencies/${CMC[sym]?.slug||sym.toLowerCase()}/`;
 
 let coins=[],lp={},prevLp={},pricesLoaded=false,sortCol=-1,sortAsc=true,filt='all';
+let priceRefreshTimer=null,priceFetchInProgress=false;
 const COIN_PREF_KEY='cryptotracker:hidden-coins:v1';let hiddenCoins=new Set();
 function loadCoinPreferences(){try{const saved=JSON.parse(localStorage.getItem(COIN_PREF_KEY)||'[]');hiddenCoins=new Set(Array.isArray(saved)?saved.filter(sym=>typeof sym==='string'):[]);}catch(error){hiddenCoins=new Set();}}
 function saveCoinPreferences(){localStorage.setItem(COIN_PREF_KEY,JSON.stringify([...hiddenCoins]));}
@@ -845,8 +846,19 @@ function onFile(file){
 }
 
 // ── FETCH PRICES (Binance) ────────────────────────────────────────
+function startPriceAutoRefresh(){
+  if(priceRefreshTimer) return;
+  priceRefreshTimer=setInterval(()=>{
+    if(!document.hidden) fetchPrices();
+  },10000);
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden && coins.length) fetchPrices();
+  });
+}
+
 async function fetchPrices(){
-  if(!coins.length) return;
+  if(!coins.length || priceFetchInProgress) return;
+  priceFetchInProgress=true;
   const btn=document.getElementById('priceBtn');
   const ico=document.getElementById('priceIco');
   btn.disabled=true; ico.className='spin'; ico.textContent='🔄';
@@ -858,6 +870,8 @@ async function fetchPrices(){
       setStatus('ok','لا توجد عملات تحتاج أسعاراً حية؛ تم تقييم USDT بسعر 1.00');
       render();
       btn.disabled=false; ico.className=''; ico.textContent='🔄';
+      priceFetchInProgress=false;
+      startPriceAutoRefresh();
       return;
     }
     const url='https://api.binance.com/api/v3/ticker/24hr?symbols=['+syms.map(s=>'"'+s+'"').join(',')+']';
@@ -877,6 +891,8 @@ async function fetchPrices(){
   }
   btn.disabled=false; ico.className=''; ico.textContent='🔄';
   render();
+  priceFetchInProgress=false;
+  startPriceAutoRefresh();
 }
 
 // ── HELPERS ──────────────────────────────────────────────────────
