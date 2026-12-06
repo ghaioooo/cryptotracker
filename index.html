@@ -54,9 +54,9 @@ html.light-mode .btn-file:hover{background:rgba(124,58,237,0.15)}
 html.light-mode .btn-price{background:rgba(0,157,92,0.08)}
 html.light-mode .btn-price:hover{background:rgba(0,157,92,0.15)}
 .btn:disabled{opacity:0.45;pointer-events:none}
-.btn-theme{background:rgba(157,111,255,0.12);border:1px solid rgba(157,111,255,0.35);color:var(--p);display:flex;align-items:center;gap:5px}
+.btn-theme{background:rgba(157,111,255,0.12);border:1px solid rgba(157,111,255,0.35);color:var(--p);display:inline-flex;align-items:center;justify-content:center;width:38px;height:36px;min-width:38px;padding:0;border-radius:9px}
 .btn-theme:hover{background:rgba(157,111,255,0.22)}
-.theme-icon{font-size:14px}
+.theme-icon{font-size:18px;line-height:1}
 .spin{display:inline-block;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .upd{font-size:10px;color:var(--mut)}
@@ -414,13 +414,16 @@ button,input,select{touch-action:manipulation}
       <button class="btn btn-price" id="priceBtn" onclick="fetchPrices()" disabled>
         <span id="priceIco">🔄</span> تحديث الأسعار
       </button>
-      <button class="btn btn-theme" id="themeBtn" onclick="toggleTheme()" title="تبديل الوضع النهاري/الليلي">
+      <button class="btn btn-theme" id="themeBtn" onclick="toggleTheme()" title="تبديل الوضع النهاري/الليلي" aria-label="تبديل الوضع النهاري/الليلي">
         <span class="theme-icon" id="themeIcon">🌙</span>
-        <span id="themeTxt">وضع ليلي</span>
       </button>
     </div>
   </div>
   <div class="upd" id="updLine">—</div>
+  <div class="status" id="statusBar">
+    <div class="dot dwait" id="statusDot"></div>
+    <span id="statusTxt">في انتظار تحميل ملف Excel...</span>
+  </div>
 </div>
 
 <!-- DROP ZONE -->
@@ -518,10 +521,6 @@ button,input,select{touch-action:manipulation}
   </div>
 </details>
 
-<div class="status" id="statusBar">
-  <div class="dot dwait" id="statusDot"></div>
-  <span id="statusTxt">في انتظار تحميل ملف Excel...</span>
-</div>
 
 <details class="section-accordion" id="transactionsAccordion" ontoggle="syncTransactionsAccordion()">
   <summary>📋 سجل الصفقات</summary>
@@ -1042,12 +1041,10 @@ function toggleTheme(){
     html.classList.remove('light-mode');
     localStorage.setItem('theme','dark');
     document.getElementById('themeIcon').textContent='🌙';
-    document.getElementById('themeTxt').textContent='وضع ليلي';
   }else{
     html.classList.add('light-mode');
     localStorage.setItem('theme','light');
     document.getElementById('themeIcon').textContent='☀️';
-    document.getElementById('themeTxt').textContent='وضع نهاري';
   }
 }
 
@@ -1228,7 +1225,7 @@ document.addEventListener('DOMContentLoaded',function(){
   if(savedTheme==='light'){
     document.documentElement.classList.add('light-mode');
     document.getElementById('themeIcon').textContent='☀️';
-    document.getElementById('themeTxt').textContent='وضع نهاري';
+
   }
 });
 
