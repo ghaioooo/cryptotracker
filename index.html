@@ -54,9 +54,9 @@ html.light-mode .btn-file:hover{background:rgba(124,58,237,0.15)}
 html.light-mode .btn-price{background:rgba(0,157,92,0.08)}
 html.light-mode .btn-price:hover{background:rgba(0,157,92,0.15)}
 .btn:disabled{opacity:0.45;pointer-events:none}
-.btn-theme{background:rgba(157,111,255,0.12);border:1px solid rgba(157,111,255,0.35);color:var(--p);display:inline-flex;align-items:center;justify-content:center;width:38px;height:36px;min-width:38px;padding:0;border-radius:9px}
+.btn-theme{background:rgba(157,111,255,0.12);border:1px solid rgba(157,111,255,0.35);color:var(--p);display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;min-width:30px;padding:0;border-radius:8px}
 .btn-theme:hover{background:rgba(157,111,255,0.22)}
-.theme-icon{font-size:18px;line-height:1}
+.theme-icon{font-size:15px;line-height:1}
 .spin{display:inline-block;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .upd{font-size:10px;color:var(--mut)}
@@ -242,7 +242,7 @@ html.light-mode .chart-card{background:rgba(255,255,255,0.8);box-shadow:0 4px 12
 .portfolio-tools-accordion{margin:12px 24px}
 .portfolio-tools-accordion .accordion-content{padding:12px}
 .portfolio-tools-accordion .ctrl{margin:0}
-@media(max-width:768px){.portfolio-tools-accordion{margin:10px 12px}}
+@media(max-width:768px){.portfolio-tools-accordion{margin:10px 12px}.tx-date-filters{align-items:stretch!important}.tx-date-filters .tx-label{min-width:100%!important;flex-basis:100%}.tx-date-filters button{width:100%}}
 .section-accordion{margin:12px 24px;border:1px solid var(--bor);border-radius:11px;background:var(--sur);overflow:hidden}
 .section-accordion>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer;user-select:none;font-size:13px;font-weight:700;color:var(--txt);background:var(--sur2);transition:background .2s}
 .section-accordion>summary::-webkit-details-marker{display:none}
@@ -526,6 +526,26 @@ button,input,select{touch-action:manipulation}
   <summary>📋 سجل الصفقات</summary>
 <section id="transactionsPanel" style="display:none;margin:16px 24px;padding:18px;background:var(--sur);border:1px solid var(--bor);border-radius:12px">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px"><h2 style="font-size:16px">سجل الصفقات</h2><button class="btn btn-file" onclick="toggleTransactions()">العودة إلى المحفظة</button></div>
+  <div class="tx-date-filters" style="display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:0 0 16px;padding:12px;background:var(--sur2);border:1px solid var(--bor);border-radius:10px">
+    <label class="tx-label" style="min-width:180px;flex:1">الفترة
+      <select id="txDatePreset" onchange="filterTransactionHistory()" style="width:100%;min-height:38px">
+        <option value="all">كل التواريخ</option>
+        <option value="today">اليوم</option>
+        <option value="7">آخر 7 أيام</option>
+        <option value="30">آخر 30 يوماً</option>
+        <option value="month">هذا الشهر</option>
+        <option value="custom">تحديد فترة مخصصة</option>
+      </select>
+    </label>
+    <label class="tx-label tx-custom-date" style="min-width:145px;display:none">من تاريخ
+      <input id="txDateFrom" type="date" onchange="filterTransactionHistory()" style="width:100%;min-height:38px">
+    </label>
+    <label class="tx-label tx-custom-date" style="min-width:145px;display:none">إلى تاريخ
+      <input id="txDateTo" type="date" onchange="filterTransactionHistory()" style="width:100%;min-height:38px">
+    </label>
+    <button class="btn btn-file" type="button" onclick="resetTransactionDateFilter()" style="min-height:38px">إعادة ضبط</button>
+    <span id="txDateCount" style="font-size:11px;color:var(--mut);padding:8px 2px">—</span>
+  </div>
   <form id="transactionForm" onsubmit="saveTransaction(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px">
     <label class="tx-label">نوع العملية<select id="txSide" required><option value="buy">شراء</option><option value="sell">بيع مقابل USDT</option></select></label>
     <label class="tx-label">العملة<input id="txSymbol" required maxlength="20" placeholder="اكتب رمز العملة مثل B..." list="txCoinSuggestions" autocomplete="off"><datalist id="txCoinSuggestions"></datalist><small id="txCoinBalance" class="tx-balance">ابدأ بكتابة اسم العملة لعرض الاقتراحات ورصيدك</small></label>
