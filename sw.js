@@ -1,8 +1,9 @@
-const CACHE_NAME = 'cryptotracker-shell-v2';
+const CACHE_NAME = 'cryptotracker-shell-v3';
 const APP_SHELL = [
   './',
   './index.html',
   './supabase-integration.js',
+  './alerts.js',
   './manifest.json',
   './icons/bitcoin-192.svg',
   './icons/bitcoin-512.svg'
