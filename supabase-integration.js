@@ -322,6 +322,7 @@
     const quantity=parseFormattedNumber(document.getElementById('txQuantity').value);
     const fee=parseFormattedNumber(document.getElementById('txFee').value||0);
     const notes=document.getElementById('txNotes').value.trim();
+    if(notes.startsWith('Imported from crypto plan 2026')) throw new Error('هذه العبارة محجوزة لصفقات الاستيراد التاريخية');
     if(!activeUserId||!date||! /^[A-Z0-9]{1,20}$/.test(symbol)||!(price>0)||!(quantity>0)||fee<0) {
       throw new Error('تحقق من القيم المدخلة');
     }
@@ -586,7 +587,15 @@
     try {
       const cashBalance = await getCashLedgerBalance(true);
       const previous = editingTransactionId ? all.find(tx => tx.id === editingTransactionId) : null;
-      const projectedBalance = cashBalance - cashMovementForTransaction(previous) + cashMovementForTransaction(payload);
+      let previousLedgerMovement = 0;
+      if (editingTransactionId) {
+        const { data: existingCashEntry, error: cashEntryError } = await db
+          .from('cash_ledger').select('id').eq('user_id', activeUserId)
+          .eq('source_transaction_id', editingTransactionId).maybeSingle();
+        if (cashEntryError) throw cashEntryError;
+        if (existingCashEntry) previousLedgerMovement = cashMovementForTransaction(previous);
+      }
+      const projectedBalance = cashBalance - previousLedgerMovement + cashMovementForTransaction(payload);
       if (projectedBalance < -1e-8) {
         msg.textContent='رصيد USDT غير كافٍ لهذه الصفقة. الرصيد المتاح: '+cashBalance.toFixed(2)+' USDT';
         return;
