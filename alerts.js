@@ -133,20 +133,20 @@
     const button = event.target.closest('button[data-action]');
     if (!button) return;
     const row = button.closest('[data-id]');
-    const alert = alertRows.find(a => a.id === row?.dataset.id);
-    if (!alert) return;
+    const alertRow = alertRows.find(a => a.id === row?.dataset.id);
+    if (!alertRow) return;
     const action = button.dataset.action;
     try {
       let result;
-      if (action === 'edit') return editAlert(alert);
-      if (action === 'toggle') result = await db.from('price_alerts').update({is_active:!alert.is_active,last_condition_met:false,updated_at:new Date().toISOString()}).eq('id',alert.id).eq('user_id',currentUser.id);
+      if (action === 'edit') return editAlert(alertRow);
+      if (action === 'toggle') result = await db.from('price_alerts').update({is_active:!alertRow.is_active,last_condition_met:false,updated_at:new Date().toISOString()}).eq('id',alertRow.id).eq('user_id',currentUser.id);
       if (action === 'delete') {
         if (!confirm('هل تريد حذف هذا التنبيه نهائياً؟')) return;
-        result = await db.from('price_alerts').delete().eq('id',alert.id).eq('user_id',currentUser.id);
+        result = await db.from('price_alerts').delete().eq('id',alertRow.id).eq('user_id',currentUser.id);
       }
       if (result?.error) throw result.error;
       await loadAlerts();
-    } catch (error) { alert(error.message); }
+    } catch (error) { window.alert(error.message); }
   }
   async function enablePush() {
     if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
