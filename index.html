@@ -997,6 +997,35 @@ function buildSectorFilters(){
   });
 }
 
+// ── IQD DISPLAY ───────────────────────────────────────────────────
+function formatIqdAmount(value){
+  const number=Number(value);
+  if(!Number.isFinite(number))return '—';
+  return Math.round(number).toLocaleString('en-US')+' IQD';
+}
+function updateIqdDisplay(){
+  const prefs=window.cryptoTrackerCurrency||{};
+  const rate=Number(prefs.usdIqdRate);
+  const enabled=prefs.showIqd!==false&&rate>0&&Number.isFinite(rate);
+  const data=typeof getFiltered==='function'?getFiltered():[];
+  const totalInv=data.reduce((sum,coin)=>sum+(Number(coin.inv)||0),0);
+  const totalVal=data.reduce((sum,coin)=>sum+(Number(coin.val)||0),0);
+  const totalPL=totalVal-totalInv;
+  const values={
+    sInvIqd:totalInv,
+    sValIqd:totalVal,
+    sPLIqd:totalPL,
+    cashBalanceIqd:Number(window.cashBalanceValue)
+  };
+  Object.entries(values).forEach(([id,value])=>{
+    const element=document.getElementById(id);
+    if(!element)return;
+    element.hidden=!enabled||!Number.isFinite(value);
+    if(!element.hidden)element.textContent='≈ '+formatIqdAmount(value*rate);
+  });
+}
+window.refreshIqdDisplay=updateIqdDisplay;
+
 // ── RENDER ────────────────────────────────────────────────────────
 function getFiltered(){
   const q=document.getElementById('srch').value.toLowerCase();
@@ -1052,6 +1081,7 @@ function render(){
   applyColVisibility();
   if(document.getElementById('chartsSection').classList.contains('show'))initCharts();
   updateAdvancedStats();
+  updateIqdDisplay();
 }
 
 function srt(col){
@@ -1218,6 +1248,47 @@ function generateAnalysisReport(){
   </div>`;
   document.getElementById('reportContent').innerHTML=html;
 }
+
+function generateIqdReport(){
+  const content=document.getElementById('reportContent');
+  if(!content)return;
+  const prefs=window.cryptoTrackerCurrency||{};
+  const rate=Number(prefs.usdIqdRate);
+  if(prefs.showIqd===false){
+    content.innerHTML='<div class="report-item"><div class="report-item-label">عرض الدينار معطّل حالياً. فعّله من إعدادات المحفظة لعرض هذا التقرير.</div></div>';
+    return;
+  }
+  if(!(rate>0)||!Number.isFinite(rate)){
+    content.innerHTML='<div class="report-item"><div class="report-item-label">أدخل سعر صرف الدولار مقابل الدينار واحفظه من إعدادات المحفظة أولاً.</div></div>';
+    return;
+  }
+  const data=getFiltered();
+  const totalInv=data.reduce((sum,coin)=>sum+(Number(coin.inv)||0),0);
+  const totalVal=data.reduce((sum,coin)=>sum+(Number(coin.val)||0),0);
+  const totalPL=totalVal-totalInv;
+  const cash=Number(window.cashBalanceValue);
+  const updated=prefs.updatedAt?new Date(prefs.updatedAt).toLocaleString('ar-IQ'):'—';
+  let html=`<div>
+    <div class="report-item"><div class="report-item-label">سعر الصرف المستخدم</div><div class="report-item-value">1 USD = ${rate.toLocaleString('en-US')} IQD</div></div>
+    <div class="report-item"><div class="report-item-label">إجمالي تكلفة الاستثمار</div><div class="report-item-value">${usd(totalInv,2)}<br><span class="g">${formatIqdAmount(totalInv*rate)}</span></div></div>
+    <div class="report-item"><div class="report-item-label">القيمة السوقية الحالية</div><div class="report-item-value">${pricesLoaded?usd(totalVal,2):'—'}<br><span class="g">${pricesLoaded?formatIqdAmount(totalVal*rate):'—'}</span></div></div>
+    <div class="report-item"><div class="report-item-label">الربح / الخسارة غير المحققة</div><div class="report-item-value">${pricesLoaded?usd(totalPL,2):'—'}<br><span class="${totalPL>=0?'g':'r'}">${pricesLoaded?formatIqdAmount(totalPL*rate):'—'}</span></div></div>
+    <div class="report-item"><div class="report-item-label">رصيد السيولة USDT</div><div class="report-item-value">${Number.isFinite(cash)?usd(cash,2):'—'}<br><span class="g">${Number.isFinite(cash)?formatIqdAmount(cash*rate):'—'}</span></div></div>
+    <div class="report-item"><div class="report-item-label">آخر تحديث لإعدادات الصرف</div><div class="report-item-value">${updated}</div></div>
+    <div class="report-item" style="margin-top:16px"><div class="report-item-label">تقييم العملات</div><div class="report-item-value">القيمة بالدولار وما يعادلها بالدينار</div></div>`;
+  data.forEach(coin=>{
+    const value=Number(coin.val)||0;
+    const inv=Number(coin.inv)||0;
+    const pl=value-inv;
+    html+=`<div class="report-item" style="align-items:flex-start;gap:10px">
+      <div class="report-item-label">${coin.sym}<br><span class="m" style="font-size:10px">تكلفة: ${usd(inv,2)} · ${formatIqdAmount(inv*rate)}</span></div>
+      <div class="report-item-value">${pricesLoaded?usd(value,2):'—'}<br><span class="g">${pricesLoaded?formatIqdAmount(value*rate):'—'}</span><br><span class="${pl>=0?'g':'r'}" style="font-size:10px">${pricesLoaded?usd(pl,2)+' · '+formatIqdAmount(pl*rate):'—'}</span></div>
+    </div>`;
+  });
+  html+='</div>';
+  content.innerHTML=html;
+}
+window.generateIqdReport=generateIqdReport;
 
 // Initialize theme on load
 document.addEventListener('DOMContentLoaded',function(){
