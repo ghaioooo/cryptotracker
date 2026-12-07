@@ -370,11 +370,28 @@
       return;
     }
 
+    const gross = price * quantity;
+    const latestTradeDate = (transactionHistoryRows || [])
+      .filter(tx => String(tx.symbol || '').toUpperCase() === symbol && tx.executed_at)
+      .reduce((latest, tx) => {
+        const tradeDate = String(tx.executed_at).slice(0, 10);
+        return tradeDate > latest ? tradeDate : latest;
+      }, '');
+    if (date && latestTradeDate && date < latestTradeDate) {
+      panel.hidden = false;
+      content.innerHTML = '<div class="tx-preview-note warning">تاريخ الصفقة أقدم من آخر صفقة مسجلة لهذه العملة (' +
+        latestTradeDate + '). لا يمكن استخدام الرصيد الحالي لحساب متوسط تاريخي دقيق؛ سيتم التحقق من كامل التسلسل عند الحفظ.</div>';
+      return;
+    }
+    if (side === 'sell' && fee > gross) {
+      panel.hidden = false;
+      content.innerHTML = '<div class="tx-preview-note warning">رسوم البيع أكبر من قيمة الصفقة. خفّض الرسوم؛ لأن صافي البيع سيصبح سالباً.</div>';
+      return;
+    }
     const holding = (Array.isArray(coins) ? coins : []).find(item => String(item.sym).toUpperCase() === symbol);
     const currentQty = Number(holding?.qty || 0);
     const currentCost = Number(holding?.inv || 0);
     const average = currentQty > 0 ? currentCost / currentQty : 0;
-    const gross = price * quantity;
     const cash = Number(window.cashBalanceValue);
     const cashKnown = Number.isFinite(cash);
     const parts = [];
