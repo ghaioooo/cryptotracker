@@ -339,6 +339,99 @@
     };
   }
 
+
+  function previewMoney(value, digits = 2) {
+    return Number(value || 0).toLocaleString('en-US', {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits
+    });
+  }
+
+  function renderTransactionPreview() {
+    const panel = document.getElementById('txPreview');
+    const content = document.getElementById('txPreviewContent');
+    if (!panel || !content) return;
+    const symbol = String(document.getElementById('txSymbol')?.value || '').trim().toUpperCase();
+    const side = document.getElementById('txSide')?.value || 'buy';
+    const price = parseFormattedNumber(document.getElementById('txPrice')?.value);
+    const quantity = parseFormattedNumber(document.getElementById('txQuantity')?.value);
+    const feeRaw = document.getElementById('txFee')?.value;
+    const fee = feeRaw === '' ? 0 : parseFormattedNumber(feeRaw);
+    if (!symbol || !/^[A-Z0-9]{1,20}$/.test(symbol) || !(price > 0) ||
+        !(quantity > 0) || !(fee >= 0) || !Number.isFinite(fee)) {
+      panel.hidden = true;
+      content.innerHTML = '';
+      return;
+    }
+
+    panel.hidden = false;
+    if (editingTransactionId) {
+      content.innerHTML = '<div class="tx-preview-note">أنت تعدّل صفقة موجودة. لا أعرض أرقاماً تقديرية هنا حتى لا أعطيك متوسطاً أو رصيداً مضللاً؛ لأن تعديل صفقة سابقة قد يؤثر في الصفقات التي جاءت بعدها. سيُعاد فحص كامل سجل العملة والسيولة عند الحفظ.</div>';
+      return;
+    }
+
+    const holding = (Array.isArray(coins) ? coins : []).find(item => String(item.sym).toUpperCase() === symbol);
+    const currentQty = Number(holding?.qty || 0);
+    const currentCost = Number(holding?.inv || 0);
+    const average = currentQty > 0 ? currentCost / currentQty : 0;
+    const gross = price * quantity;
+    const cash = Number(window.cashBalanceValue);
+    const cashKnown = Number.isFinite(cash);
+    const parts = [];
+    const item = (label, value, tone = '') => parts.push(
+      '<div class="tx-preview-item"><div class="tx-preview-label">' + label +
+      '</div><div class="tx-preview-value ' + tone + '">' + value + '</div></div>'
+    );
+    item('قيمة الصفقة قبل الرسوم', previewMoney(gross) + ' USDT');
+    item('الرسوم', previewMoney(fee) + ' USDT');
+    if (side === 'buy') {
+      const total = gross + fee;
+      const nextQty = currentQty + quantity;
+      const nextCost = currentCost + total;
+      const nextAverage = nextQty > 0 ? nextCost / nextQty : 0;
+      item('إجمالي المبلغ المطلوب', previewMoney(total) + ' USDT');
+      item('الرصيد بعد الشراء', previewMoney(nextQty, 8) + ' ' + symbol);
+      item('متوسط الشراء الجديد', previewMoney(nextAverage, 8) + ' USDT', 'positive');
+      item('إجمالي تكلفة العملة بعد الشراء', previewMoney(nextCost) + ' USDT');
+      if (cashKnown) {
+        const afterCash = cash - total;
+        item('السيولة المتبقية', previewMoney(afterCash) + ' USDT', afterCash < -1e-8 ? 'negative' : 'positive');
+        if (afterCash < -1e-8) parts.push('<div class="tx-preview-note warning">تنبيه: السيولة الحالية لا تكفي لهذه الصفقة. لن يسمح النظام بحفظها ما لم يتوفر رصيد كافٍ.</div>');
+      }
+    } else {
+      const net = gross - fee;
+      if (quantity > currentQty + 1e-10) {
+        parts.push('<div class="tx-preview-note warning">كمية البيع أكبر من رصيدك الحالي (' +
+          previewMoney(currentQty, 8) + ' ' + symbol + '). لا يمكن حفظ هذه الصفقة.</div>');
+        item('الرصيد الحالي', previewMoney(currentQty, 8) + ' ' + symbol);
+      } else {
+        const realized = net - average * quantity;
+        const remainingQty = Math.max(0, currentQty - quantity);
+        const remainingCost = Math.max(0, currentCost - average * quantity);
+        item('صافي مبلغ البيع بعد الرسوم', previewMoney(net) + ' USDT');
+        item('الربح / الخسارة المحققة', (realized >= 0 ? '+' : '') + previewMoney(realized) + ' USDT', realized >= 0 ? 'positive' : 'negative');
+        item('الكمية المتبقية', previewMoney(remainingQty, 8) + ' ' + symbol);
+        item('تكلفة الكمية المتبقية', previewMoney(remainingCost) + ' USDT');
+      }
+      if (cashKnown) item('السيولة بعد البيع', previewMoney(cash + net) + ' USDT', 'positive');
+    }
+    parts.push('<div class="tx-preview-note">الحساب تقديري باستخدام متوسط التكلفة المتحرك والرسوم المدخلة. لا تُسجّل أي بيانات في قاعدة البيانات إلا بعد الضغط على «حفظ الصفقة».</div>');
+    content.innerHTML = parts.join('');
+  }
+
+  function bindTransactionPreview() {
+    ['txSide', 'txSymbol', 'txDate', 'txPrice', 'txQuantity', 'txFee'].forEach(id => {
+      const input = document.getElementById(id);
+      if (input && input.dataset.previewBound !== 'true') {
+        input.dataset.previewBound = 'true';
+        input.addEventListener('input', renderTransactionPreview);
+        input.addEventListener('change', renderTransactionPreview);
+      }
+    });
+    renderTransactionPreview();
+  }
+  window.renderTransactionPreview = renderTransactionPreview;
+
   function resetTransactionEditor() {
     editingTransactionId = null;
     const form=document.getElementById('transactionForm');
@@ -347,6 +440,7 @@
     document.getElementById('txSubmit').textContent='حفظ الصفقة';
     document.getElementById('txCancelEdit').style.display='none';
     document.getElementById('txMessage').textContent='';
+    renderTransactionPreview();
   }
 
   window.resetTransactionEditor=resetTransactionEditor;
@@ -674,6 +768,7 @@
     document.getElementById('txCancelEdit').style.display='inline-flex';
     document.getElementById('txMessage').textContent='تعديل الصفقة المحددة — سيتم فحص أثرها على كامل سجل العملة';
     updateCoinSuggestions();
+    renderTransactionPreview();
     document.getElementById('transactionForm').scrollIntoView({behavior:'smooth',block:'start'});
   }
   window.editTransaction=editTransaction;
@@ -804,6 +899,7 @@
   async function boot() {
     bindCoinAutocomplete();
     bindThousandsFormatting();
+    bindTransactionPreview();
     addAuthStyles();
     restoreTransactionDateFilter();
     showAuthGate();
