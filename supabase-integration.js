@@ -353,6 +353,7 @@
     if (!panel || !content) return;
     const symbol = String(document.getElementById('txSymbol')?.value || '').trim().toUpperCase();
     const side = document.getElementById('txSide')?.value || 'buy';
+    const date = document.getElementById('txDate')?.value || '';
     const price = parseFormattedNumber(document.getElementById('txPrice')?.value);
     const quantity = parseFormattedNumber(document.getElementById('txQuantity')?.value);
     const feeRaw = document.getElementById('txFee')?.value;
