@@ -7,6 +7,7 @@
   let currentUser = null;
   let alertRows = [];
   let historyRows = [];
+  let unreadNotificationCount = 0;
   let editingId = null;
   const defaults = ['BTC','ETH','BNB','SOL','XRP','ADA','DOGE','LINK','AVAX','DOT','ONDO','APT','HBAR','ATOM','VET','OP','CELO'];
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -44,14 +45,17 @@
   }
   async function loadAlerts() {
     if (!currentUser) return;
-    const [{data:alerts,error:alertError},{data:history,error:historyError}] = await Promise.all([
+    const [{data:alerts,error:alertError},{data:history,error:historyError},{count:unreadCount,error:countError}] = await Promise.all([
       db.from('price_alerts').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false}),
-      db.from('alert_history').select('*').eq('user_id',currentUser.id).order('triggered_at',{ascending:false}).limit(30)
+      db.from('alert_history').select('*').eq('user_id',currentUser.id).order('triggered_at',{ascending:false}).limit(30),
+      db.from('alert_history').select('id',{count:'exact',head:true}).eq('user_id',currentUser.id).eq('is_read',false)
     ]);
     if (alertError) throw alertError;
     if (historyError) throw historyError;
+    if (countError) throw countError;
     alertRows = alerts || [];
     historyRows = history || [];
+    unreadNotificationCount = unreadCount || 0;
     renderAlerts();
     renderHistory(historyRows);
     renderNotificationCenter();
@@ -93,7 +97,7 @@
     const badge = $('ghNotificationUnreadCount');
     const list = $('ghNotificationList');
     const summary = $('ghNotificationSummary');
-    const unread = historyRows.filter(h => !h.is_read).length;
+    const unread = unreadNotificationCount;
     if (badge) {
       badge.textContent = unread > 99 ? '99+' : String(unread);
       badge.classList.toggle('show', unread > 0);
@@ -116,13 +120,16 @@
 
   async function refreshNotificationCenter() {
     if (!currentUser) return;
-    const { data, error } = await db.from('alert_history').select('*')
-      .eq('user_id', currentUser.id).order('triggered_at', {ascending:false}).limit(50);
-    if (error) {
-      console.warn('Notification center refresh failed:', error);
+    const [{data,error},{count:unreadCount,error:countError}] = await Promise.all([
+      db.from('alert_history').select('*').eq('user_id', currentUser.id).order('triggered_at', {ascending:false}).limit(50),
+      db.from('alert_history').select('id',{count:'exact',head:true}).eq('user_id',currentUser.id).eq('is_read',false)
+    ]);
+    if (error || countError) {
+      console.warn('Notification center refresh failed:', error || countError);
       return;
     }
     historyRows = data || [];
+    unreadNotificationCount = unreadCount || 0;
     renderHistory(historyRows);
     renderNotificationCenter();
   }
@@ -281,7 +288,7 @@
   setInterval(() => { if (currentUser) refreshNotificationCenter(); }, 20000);
   db.auth.onAuthStateChange((event,session) => {
     if (session?.user) { initForUser(session.user); }
-    else { currentUser = null; alertRows = []; historyRows = []; renderNotificationCenter(); }
+    else { currentUser = null; alertRows = []; historyRows = []; unreadNotificationCount = 0; renderNotificationCenter(); }
   });
   getUser().then(user => initForUser(user)).catch(error => console.warn('Alert manager auth check:',error));
 })();
