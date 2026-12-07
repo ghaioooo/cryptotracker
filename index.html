@@ -335,6 +335,10 @@ html.light-mode .reports-section{background:rgba(255,255,255,0.7)}
 #transactionsPanel table{min-width:850px}
 #transactionsPanel th,#transactionsPanel td{padding:9px 10px;text-align:center;border-bottom:1px solid var(--bor);font-size:12px}
 .tx-balance{display:block;margin-top:6px;color:var(--c);font-size:11px;line-height:1.5}
+.tx-market-price{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;padding:7px 9px;border:1px solid rgba(0,212,255,.2);border-radius:7px;background:rgba(0,212,255,.055);font-size:11px;line-height:1.5}
+.tx-market-price-label{color:var(--mut)}
+.tx-market-price-value{font:700 12px 'JetBrains Mono',monospace;color:var(--c);direction:ltr;white-space:nowrap}
+.tx-market-price-value.muted{color:var(--mut);font:500 10px 'IBM Plex Sans Arabic',sans-serif}
 
 /* UNIFIED PORTFOLIO TOOLBAR */
 .portfolio-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 24px;background:var(--sur);border-bottom:1px solid var(--bor)}
@@ -622,7 +626,7 @@ button,input,select{touch-action:manipulation}
     <label class="tx-label">نوع العملية<select id="txSide" required><option value="buy">شراء</option><option value="sell">بيع مقابل USDT</option></select></label>
     <label class="tx-label">العملة<input id="txSymbol" required maxlength="20" placeholder="اكتب رمز العملة مثل B..." list="txCoinSuggestions" autocomplete="off"><datalist id="txCoinSuggestions"></datalist><small id="txCoinBalance" class="tx-balance">ابدأ بكتابة اسم العملة لعرض الاقتراحات ورصيدك</small></label>
     <label class="tx-label">التاريخ<input id="txDate" type="date" required min="2026-12-05"></label>
-    <label class="tx-label">سعر التنفيذ USDT<input id="txPrice" type="text" inputmode="decimal" autocomplete="off" placeholder="مثال: 1,250.50" required></label>
+    <label class="tx-label">سعر التنفيذ USDT<input id="txPrice" type="text" inputmode="decimal" autocomplete="off" placeholder="مثال: 1,250.50" required><small id="txMarketPrice" class="tx-market-price"><span class="tx-market-price-label">السعر الحالي من Binance</span><span id="txMarketPriceValue" class="tx-market-price-value muted">اختر العملة أولاً</span></small></label>
     <label class="tx-label">الكمية<input id="txQuantity" type="text" inputmode="decimal" autocomplete="off" placeholder="مثال: 1,250.50" required></label>
     <label class="tx-label">الرسوم USDT<input id="txFee" type="text" inputmode="decimal" autocomplete="off" value="0"></label>
     <label class="tx-label" style="grid-column:1/-1">ملاحظات<input id="txNotes" maxlength="500"></label>
@@ -895,6 +899,25 @@ applyColVisibility();
 
 // ── FETCH PRICES (Binance) ────────────────────────────────────────
 const FEATURED_COIN_NAMES={BTC:"Bitcoin",ETH:"Ethereum",SOL:"Solana",BNB:"BNB",XRP:"XRP",ADA:"Cardano",LINK:"Chainlink",DOT:"Polkadot",AVAX:"Avalanche",ARB:"Arbitrum",OP:"Optimism",APT:"Aptos",SUI:"Sui",ATOM:"Cosmos",FET:"Artificial Superintelligence",GALA:"Gala",SEI:"Sei",VET:"VeChain",ONDO:"Ondo",PYR:"Vulcan Forged",USDT:"Tether"};
+function updateTransactionMarketPrice(){
+  const symbol=String(document.getElementById("txSymbol")?.value||"").trim().toUpperCase();
+  const valueEl=document.getElementById("txMarketPriceValue");
+  if(!valueEl)return;
+  if(!symbol){valueEl.textContent="اختر العملة أولاً";valueEl.classList.add("muted");return;}
+  if(symbol==="USDT"){valueEl.textContent="1.00 USDT";valueEl.classList.remove("muted");return;}
+  const pair=BN[symbol];
+  const live=pair?lp[pair]:null;
+  if(!live||!Number.isFinite(Number(live.p))||Number(live.p)<=0){
+    valueEl.textContent=pair?"بانتظار تحديث Binance":"لا يتوفر زوج USDT لهذه العملة";
+    valueEl.classList.add("muted");return;
+  }
+  const price=Number(live.p);
+  const decimals=price>=1000?2:price>=1?4:Math.min(10,Math.max(6,Math.ceil(-Math.log10(price))+3));
+  valueEl.textContent=price.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:decimals})+" USDT";
+  valueEl.classList.remove("muted");
+}
+window.updateTransactionMarketPrice=updateTransactionMarketPrice;
+
 function updateFeaturedCoinCard(){
   const sym=String(window.cryptoTrackerPreferences?.featuredCoinSymbol||"BTC").toUpperCase();
   const logo=document.getElementById("featuredCoinLogo"),nameEl=document.getElementById("featuredCoinName");
@@ -921,7 +944,9 @@ function startPriceAutoRefresh(){
 }
 
 async function fetchPrices(){
-  if(!coins.length || priceFetchInProgress) return;
+  const txSymbol=String(document.getElementById("txSymbol")?.value||"").trim().toUpperCase();
+  const txPair=txSymbol && txSymbol!=="USDT" ? BN[txSymbol] : null;
+  if((!coins.length && !txPair) || priceFetchInProgress) return;
   priceFetchInProgress=true;
   const btn=document.getElementById('priceBtn');
   const ico=document.getElementById('priceIco');
@@ -930,7 +955,7 @@ async function fetchPrices(){
   try{
     const selectedFeatured=String(window.cryptoTrackerPreferences?.featuredCoinSymbol||"BTC").toUpperCase();
     const featuredPair=selectedFeatured==="USDT"?null:BN[selectedFeatured];
-    const syms=[...new Set([...coins.filter(c=>c.sym!=="USDT").map(c=>c.id).filter(Boolean),...(featuredPair?[featuredPair]:[])])];
+    const syms=[...new Set([...coins.filter(c=>c.sym!=="USDT").map(c=>c.id).filter(Boolean),...(featuredPair?[featuredPair]:[]),...(txPair?[txPair]:[])])];
     if(!syms.length){
       pricesLoaded=true;
       setStatus('ok','لا توجد عملات تحتاج أسعاراً حية؛ تم تقييم USDT بسعر 1.00');
@@ -957,6 +982,7 @@ async function fetchPrices(){
   }
   btn.disabled=false; ico.className=''; ico.textContent='🔄';
   render();
+  updateTransactionMarketPrice();
   priceFetchInProgress=false;
   startPriceAutoRefresh();
 }
