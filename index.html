@@ -1266,6 +1266,7 @@ function generateIqdReport(){
   const totalInv=data.reduce((sum,coin)=>sum+(Number(coin.inv)||0),0);
   const totalVal=data.reduce((sum,coin)=>sum+(Number(coin.val)||0),0);
   const totalPL=totalVal-totalInv;
+  const totalRealized=data.reduce((sum,coin)=>sum+(Number(coin.realizedPL)||0),0);
   const cash=Number(window.cashBalanceValue);
   const updated=prefs.updatedAt?new Date(prefs.updatedAt).toLocaleString('ar-IQ'):'—';
   let html=`<div>
@@ -1273,6 +1274,7 @@ function generateIqdReport(){
     <div class="report-item"><div class="report-item-label">إجمالي تكلفة الاستثمار</div><div class="report-item-value">${usd(totalInv,2)}<br><span class="g">${formatIqdAmount(totalInv*rate)}</span></div></div>
     <div class="report-item"><div class="report-item-label">القيمة السوقية الحالية</div><div class="report-item-value">${pricesLoaded?usd(totalVal,2):'—'}<br><span class="g">${pricesLoaded?formatIqdAmount(totalVal*rate):'—'}</span></div></div>
     <div class="report-item"><div class="report-item-label">الربح / الخسارة غير المحققة</div><div class="report-item-value">${pricesLoaded?usd(totalPL,2):'—'}<br><span class="${totalPL>=0?'g':'r'}">${pricesLoaded?formatIqdAmount(totalPL*rate):'—'}</span></div></div>
+    <div class="report-item"><div class="report-item-label">الأرباح المحققة من الصفقات المغلقة</div><div class="report-item-value">${usd(totalRealized,2)}<br><span class="${totalRealized>=0?'g':'r'}">${formatIqdAmount(totalRealized*rate)}</span></div></div>
     <div class="report-item"><div class="report-item-label">رصيد السيولة USDT</div><div class="report-item-value">${Number.isFinite(cash)?usd(cash,2):'—'}<br><span class="g">${Number.isFinite(cash)?formatIqdAmount(cash*rate):'—'}</span></div></div>
     <div class="report-item"><div class="report-item-label">آخر تحديث لإعدادات الصرف</div><div class="report-item-value">${updated}</div></div>
     <div class="report-item" style="margin-top:16px"><div class="report-item-label">تقييم العملات</div><div class="report-item-value">القيمة بالدولار وما يعادلها بالدينار</div></div>`;
