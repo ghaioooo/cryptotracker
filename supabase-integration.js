@@ -797,6 +797,8 @@
     document.getElementById('txMessage').textContent='تعديل الصفقة المحددة — سيتم فحص أثرها على كامل سجل العملة';
     updateCoinSuggestions();
     renderTransactionPreview();
+    if (typeof window.updateTransactionMarketPrice === 'function') window.updateTransactionMarketPrice();
+    if (typeof window.fetchPrices === 'function') await window.fetchPrices();
     document.getElementById('transactionForm').scrollIntoView({behavior:'smooth',block:'start'});
   }
   window.editTransaction=editTransaction;
