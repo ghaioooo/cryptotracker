@@ -6,9 +6,9 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const secretBag = (() => { try { return JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"); } catch { return {}; } })();
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || secretBag.default;
 const CRON_SECRET = Deno.env.get("ALERT_CRON_SECRET") || "";
-const VAPID_PUBLIC = Deno.env.get("VAPID_PUBLIC_KEY") || "";
+const VAPID_PUBLIC = "BHYmcXWBXJhETMxmW_S-O1VCYdoQTxtJE6CdsMRO0DOdgkDZlsw4C8J9gP62a6OB0WMWF_rE-N8mHiAyLGwrKWY";
 const VAPID_PRIVATE = Deno.env.get("VAPID_PRIVATE_KEY") || "";
-const VAPID_SUBJECT = Deno.env.get("VAPID_SUBJECT") || "mailto:ghaithking1992@gmail.com";
+const VAPID_SUBJECT = "mailto:ghaithking1992@gmail.com";
 const supabase = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 const retryDelays = [10, 30, 60, 300, 900];
 const intervals: Record<number, { interval: string; limit: number }> = {
