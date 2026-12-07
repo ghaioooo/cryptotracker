@@ -446,6 +446,22 @@ button,input,select{touch-action:manipulation}
 .gh-notif-empty{padding:26px 12px;text-align:center;color:var(--mut);font-size:12px}
 @media(max-width:768px){#ghNotificationPanel{position:fixed;top:calc(env(safe-area-inset-top) + 112px);right:12px;left:12px;width:auto;max-height:calc(100dvh - env(safe-area-inset-top) - 128px);}.gh-notif-head{align-items:flex-start;flex-direction:column}}
 
+
+/* Transaction live preview */
+.tx-preview{margin:0 0 16px;padding:13px;background:var(--sur2);border:1px solid var(--bor);border-radius:10px;grid-column:1/-1}
+.tx-preview[hidden]{display:none}
+.tx-preview-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.tx-preview-heading strong{font-size:13px;color:var(--txt)}
+.tx-preview-heading span{font-size:10px;color:var(--mut)}
+.tx-preview-content{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+.tx-preview-item{min-width:0;padding:9px 10px;border:1px solid var(--bor);border-radius:8px;background:var(--sur)}
+.tx-preview-label{font-size:10px;color:var(--mut);margin-bottom:4px}
+.tx-preview-value{font:600 13px 'JetBrains Mono',monospace;color:var(--txt);direction:ltr;text-align:right;overflow-wrap:anywhere}
+.tx-preview-note{grid-column:1/-1;font-size:11px;line-height:1.7;color:var(--mut)}
+.tx-preview-note.warning{color:var(--r)}
+.tx-preview-value.positive{color:var(--g)}.tx-preview-value.negative{color:var(--r)}
+@media(max-width:420px){.tx-preview{padding:10px}.tx-preview-content{grid-template-columns:repeat(2,minmax(0,1fr))}.tx-preview-item{padding:8px}}
+
 </style>
 </head>
 <body>
@@ -612,6 +628,10 @@ button,input,select{touch-action:manipulation}
     <label class="tx-label" style="grid-column:1/-1">ملاحظات<input id="txNotes" maxlength="500"></label>
     <button class="btn btn-price" type="submit" id="txSubmit">حفظ الصفقة</button><button class="btn btn-file" type="button" id="txCancelEdit" onclick="resetTransactionEditor()" style="display:none">إلغاء التعديل</button><div id="txMessage" role="status" style="font-size:12px"></div>
   </form>
+  <section id="txPreview" class="tx-preview" aria-live="polite" hidden>
+    <div class="tx-preview-heading"><strong>معاينة أثر الصفقة</strong><span>تتحدث تلقائياً قبل الحفظ</span></div>
+    <div id="txPreviewContent" class="tx-preview-content"></div>
+  </section>
   <div class="tx-date-filters" style="display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:0 0 16px;padding:12px;background:var(--sur2);border:1px solid var(--bor);border-radius:10px">
     <label class="tx-label" style="min-width:180px;flex:1">الفترة
       <select id="txDatePreset" onchange="filterTransactionHistory()" style="width:100%;min-height:38px">
