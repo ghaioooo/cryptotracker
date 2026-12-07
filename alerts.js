@@ -6,6 +6,7 @@
   const $ = id => document.getElementById(id);
   let currentUser = null;
   let alertRows = [];
+  let historyRows = [];
   let editingId = null;
   const defaults = ['BTC','ETH','BNB','SOL','XRP','ADA','DOGE','LINK','AVAX','DOT','ONDO','APT','HBAR','ATOM','VET','OP','CELO'];
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -50,8 +51,10 @@
     if (alertError) throw alertError;
     if (historyError) throw historyError;
     alertRows = alerts || [];
+    historyRows = history || [];
     renderAlerts();
-    renderHistory(history || []);
+    renderHistory(historyRows);
+    renderNotificationCenter();
   }
   function alertDescription(a) {
     if (a.alert_type === 'target_price') return (a.direction === 'above' ? 'عند تجاوز ' : 'عند الهبوط إلى ') + Number(a.target_value).toLocaleString('en-US') + ' USDT';
@@ -68,11 +71,92 @@
   }
   function renderHistory(rows) {
     const host = $('managedAlertHistory');
+    if (!host) return;
     if (!rows.length) { host.innerHTML = '<div class="alert-empty">لا توجد إشعارات مسجلة بعد</div>'; return; }
     host.innerHTML = rows.map(h => {
       const status = h.delivery_status === 'sent' ? 'تم الإرسال' : h.delivery_status === 'pending' ? 'بانتظار الإرسال' : 'تعذّر الإرسال';
       return '<div class="alert-history-row"><strong>'+escapeHtml(h.symbol)+'</strong> · السعر '+Number(h.observed_price).toLocaleString('en-US')+' USDT · '+status+'<div class="alerts-muted">'+new Date(h.triggered_at).toLocaleString('ar-IQ')+(h.delivery_error ? ' · '+escapeHtml(h.delivery_error) : '')+'</div></div>';
     }).join('');
+  }
+
+  function notificationMessage(h) {
+    if (h.alert_type === 'target_price') {
+      return (h.direction === 'above' ? 'وصل إلى السعر المستهدف أو تجاوزه' : 'هبط إلى السعر المستهدف أو دونه') +
+        ' · ' + Number(h.observed_price).toLocaleString('en-US') + ' USDT';
+    }
+    const direction = h.direction === 'up' ? 'ارتفاع' : 'انخفاض';
+    return direction + ' بنسبة ' + Math.abs(Number(h.observed_change_percent || 0)).toFixed(2) +
+      '% · السعر ' + Number(h.observed_price).toLocaleString('en-US') + ' USDT';
+  }
+
+  function renderNotificationCenter() {
+    const badge = $('ghNotificationUnreadCount');
+    const list = $('ghNotificationList');
+    const summary = $('ghNotificationSummary');
+    const unread = historyRows.filter(h => !h.is_read).length;
+    if (badge) {
+      badge.textContent = unread > 99 ? '99+' : String(unread);
+      badge.classList.toggle('show', unread > 0);
+    }
+    if (summary) summary.textContent = unread + ' غير مقروء · ' + historyRows.length + ' إشعار';
+    if (!list) return;
+    if (!historyRows.length) {
+      list.innerHTML = '<div class="gh-notif-empty">لا توجد إشعارات حتى الآن</div>';
+      return;
+    }
+    list.innerHTML = historyRows.map(h => {
+      const status = h.delivery_status === 'sent' ? 'وصل للهاتف' : h.delivery_status === 'pending' ? 'بانتظار الإرسال' : 'تعذّر الإرسال';
+      return '<article class="gh-notif-item '+(h.is_read ? 'read' : 'unread')+'" data-notification-id="'+escapeHtml(h.id)+'">' +
+        '<span class="gh-notif-dot"></span><div class="gh-notif-body"><div class="gh-notif-line"><strong>'+escapeHtml(h.symbol)+'</strong> · '+escapeHtml(notificationMessage(h))+'</div>' +
+        '<div class="gh-notif-meta">'+new Date(h.triggered_at).toLocaleString('ar-IQ')+' · '+status+'</div>' +
+        '<div class="gh-notif-item-actions">'+(!h.is_read ? '<button type="button" data-notification-item-action="read">تحديد كمقروء</button>' : '') +
+        '<button type="button" data-notification-item-action="delete">حذف</button></div></div></article>';
+    }).join('');
+  }
+
+  async function refreshNotificationCenter() {
+    if (!currentUser) return;
+    const { data, error } = await db.from('alert_history').select('*')
+      .eq('user_id', currentUser.id).order('triggered_at', {ascending:false}).limit(50);
+    if (error) {
+      console.warn('Notification center refresh failed:', error);
+      return;
+    }
+    historyRows = data || [];
+    renderHistory(historyRows);
+    renderNotificationCenter();
+  }
+
+  async function onNotificationAction(event) {
+    const button = event.target.closest('button[data-notification-action],button[data-notification-item-action]');
+    if (!button || !currentUser) return;
+    const action = button.dataset.notificationAction || button.dataset.notificationItemAction;
+    const item = button.closest('[data-notification-id]');
+    try {
+      button.disabled = true;
+      if (action === 'read-all') {
+        const { error } = await db.from('alert_history').update({is_read:true})
+          .eq('user_id', currentUser.id).eq('is_read', false);
+        if (error) throw error;
+      } else if (action === 'clear-all') {
+        if (!window.confirm('هل تريد حذف جميع الإشعارات؟ لا يمكن التراجع عن هذه العملية.')) return;
+        const { error } = await db.from('alert_history').delete().eq('user_id', currentUser.id);
+        if (error) throw error;
+      } else if (action === 'read' && item) {
+        const { error } = await db.from('alert_history').update({is_read:true})
+          .eq('id', item.dataset.notificationId).eq('user_id', currentUser.id);
+        if (error) throw error;
+      } else if (action === 'delete' && item) {
+        const { error } = await db.from('alert_history').delete()
+          .eq('id', item.dataset.notificationId).eq('user_id', currentUser.id);
+        if (error) throw error;
+      }
+      await refreshNotificationCenter();
+    } catch (error) {
+      window.alert('تعذّر تحديث الإشعارات: ' + error.message);
+    } finally {
+      button.disabled = false;
+    }
   }
   function resetForm() {
     editingId = null;
@@ -192,9 +276,12 @@
   $('cancelEditAlert').addEventListener('click',resetForm);
   $('enablePushBtn').addEventListener('click',enablePush);
   $('managedAlertsList').addEventListener('click',onAlertAction);
+  document.addEventListener('click',onNotificationAction);
+  window.refreshNotificationCenter = refreshNotificationCenter;
+  setInterval(() => { if (currentUser) refreshNotificationCenter(); }, 20000);
   db.auth.onAuthStateChange((event,session) => {
     if (session?.user) { initForUser(session.user); }
-    else { currentUser = null; alertRows = []; }
+    else { currentUser = null; alertRows = []; historyRows = []; renderNotificationCenter(); }
   });
   getUser().then(user => initForUser(user)).catch(error => console.warn('Alert manager auth check:',error));
 })();
