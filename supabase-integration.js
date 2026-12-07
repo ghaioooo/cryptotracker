@@ -147,8 +147,6 @@
     actions.append(bell, button, notificationPanel);
     accountBox.append(actions, emailLabel);
     row.append(accountBox);
-    const excelButton = document.querySelector('button[onclick*="fileInput"]');
-    if (excelButton) excelButton.style.display = 'none';
   }
 
   function derivePortfolio(transactions, metadataRows) {
@@ -348,6 +346,46 @@
 
   window.resetTransactionEditor=resetTransactionEditor;
 
+  const TX_FILTER_STORAGE_KEY = 'cryptotracker:transaction-date-filter:v1';
+  const TX_FILTER_MODES = new Set(['all','today','7','30','month','custom']);
+
+  function validFilterDate(value) {
+    return typeof value === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(value) &&
+      !Number.isNaN(new Date(value + 'T00:00:00').getTime());
+  }
+
+  function restoreTransactionDateFilter() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(TX_FILTER_STORAGE_KEY) || 'null');
+      if (!saved || typeof saved !== 'object') return;
+      const preset = document.getElementById('txDatePreset');
+      const from = document.getElementById('txDateFrom');
+      const to = document.getElementById('txDateTo');
+      if (!preset || !TX_FILTER_MODES.has(saved.mode)) return;
+      preset.value = saved.mode;
+      if (from) from.value = validFilterDate(saved.from) ? saved.from : '';
+      if (to) to.value = validFilterDate(saved.to) ? saved.to : '';
+    } catch (error) {
+      console.warn('Could not restore transaction date filter:', error);
+    }
+  }
+
+  function saveTransactionDateFilter() {
+    try {
+      const preset = document.getElementById('txDatePreset');
+      const from = document.getElementById('txDateFrom');
+      const to = document.getElementById('txDateTo');
+      if (!preset || !TX_FILTER_MODES.has(preset.value)) return;
+      localStorage.setItem(TX_FILTER_STORAGE_KEY, JSON.stringify({
+        mode: preset.value,
+        from: validFilterDate(from?.value) ? from.value : '',
+        to: validFilterDate(to?.value) ? to.value : ''
+      }));
+    } catch (error) {
+      console.warn('Could not save transaction date filter:', error);
+    }
+  }
+
   let transactionHistoryRows = [];
 
   function renderTransactionHistory(rows) {
@@ -370,6 +408,7 @@
     const preset=document.getElementById('txDatePreset');
     if(!preset)return;
     const mode=preset.value;
+    saveTransactionDateFilter();
     const fromInput=document.getElementById('txDateFrom');
     const toInput=document.getElementById('txDateTo');
     document.querySelectorAll('.tx-custom-date').forEach(el=>el.style.display=mode==='custom'?'block':'none');
@@ -513,8 +552,6 @@
       return;
     }
 
-    document.getElementById('dropzone').classList.add('hidden');
-    document.getElementById('howto').style.display = 'none';
     document.getElementById('priceBtn').disabled = false;
     document.getElementById('srcLabel').textContent =
       '☁️ Supabase · ' + coins.length + ' عملة · سجل الصفقات هو مصدر المحفظة';
@@ -543,6 +580,7 @@
     bindCoinAutocomplete();
     bindThousandsFormatting();
     addAuthStyles();
+    restoreTransactionDateFilter();
     showAuthGate();
     const { data, error } = await db.auth.getSession();
     if (error) {
