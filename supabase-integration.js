@@ -144,8 +144,8 @@
       }
     });
 
-    actions.append(bell, button);
-    accountBox.append(actions, emailLabel, notificationPanel);
+    actions.append(bell, button, notificationPanel);
+    accountBox.append(actions, emailLabel);
     row.append(accountBox);
     const excelButton = document.querySelector('button[onclick*="fileInput"]');
     if (excelButton) excelButton.style.display = 'none';
