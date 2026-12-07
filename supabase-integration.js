@@ -588,14 +588,16 @@
       const cashBalance = await getCashLedgerBalance(true);
       const previous = editingTransactionId ? all.find(tx => tx.id === editingTransactionId) : null;
       let previousLedgerMovement = 0;
+      let newLedgerMovement = cashMovementForTransaction(payload);
       if (editingTransactionId) {
         const { data: existingCashEntry, error: cashEntryError } = await db
           .from('cash_ledger').select('id').eq('user_id', activeUserId)
           .eq('source_transaction_id', editingTransactionId).maybeSingle();
         if (cashEntryError) throw cashEntryError;
         if (existingCashEntry) previousLedgerMovement = cashMovementForTransaction(previous);
+        else newLedgerMovement = 0;
       }
-      const projectedBalance = cashBalance - previousLedgerMovement + cashMovementForTransaction(payload);
+      const projectedBalance = cashBalance - previousLedgerMovement + newLedgerMovement;
       if (projectedBalance < -1e-8) {
         msg.textContent='رصيد USDT غير كافٍ لهذه الصفقة. الرصيد المتاح: '+cashBalance.toFixed(2)+' USDT';
         return;
