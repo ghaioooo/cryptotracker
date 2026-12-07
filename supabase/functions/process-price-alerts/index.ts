@@ -1,15 +1,29 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import webpush from "npm:web-push@3.6.7";
+import { Pool } from "jsr:@db/postgres@^0";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const secretBag = (() => { try { return JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"); } catch { return {}; } })();
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || secretBag.default;
-const CRON_SECRET = Deno.env.get("ALERT_CRON_SECRET") || "";
 const VAPID_PUBLIC = "BHYmcXWBXJhETMxmW_S-O1VCYdoQTxtJE6CdsMRO0DOdgkDZlsw4C8J9gP62a6OB0WMWF_rE-N8mHiAyLGwrKWY";
-const VAPID_PRIVATE = Deno.env.get("VAPID_PRIVATE_KEY") || "";
 const VAPID_SUBJECT = "mailto:ghaithking1992@gmail.com";
 const supabase = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+const dbPool = new Pool(Deno.env.get("SUPABASE_DB_URL")!, 1, true);
+
+async function getWorkerSecrets(): Promise<Record<string, string>> {
+  const connection = await dbPool.connect();
+  try {
+    const result = await connection.queryObject<{ name: string; decrypted_secret: string }>`
+      select name, decrypted_secret
+      from vault.decrypted_secrets
+      where name in ('alert_cron_secret', 'vapid_private_key')
+    `;
+    return Object.fromEntries(result.rows.map(row => [row.name, row.decrypted_secret]));
+  } finally {
+    connection.release();
+  }
+}
 const retryDelays = [10, 30, 60, 300, 900];
 const intervals: Record<number, { interval: string; limit: number }> = {
   10: { interval: "1m", limit: 10 },
@@ -112,12 +126,15 @@ async function processPendingPushes() {
 
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json({ error: "POST required" }, 405);
-  if (!CRON_SECRET || req.headers.get("x-alert-cron-secret") !== CRON_SECRET) return json({ error: "Unauthorized" }, 401);
-  if (!SERVICE_KEY) return json({ error: "Supabase service key is not configured" }, 503);
-  if (!VAPID_PUBLIC || !VAPID_PRIVATE) return json({ error: "VAPID keys are not configured" }, 503);
+  if (!SERVICE_KEY) return json({ error: "Supabase secret key is not configured" }, 503);
 
   try {
-    webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC, VAPID_PRIVATE);
+    const workerSecrets = await getWorkerSecrets();
+    const cronSecret = workerSecrets.alert_cron_secret || "";
+    const vapidPrivate = workerSecrets.vapid_private_key || "";
+    if (!cronSecret || req.headers.get("x-alert-cron-secret") !== cronSecret) return json({ error: "Unauthorized" }, 401);
+    if (!vapidPrivate) return json({ error: "VAPID private key is missing from Vault" }, 503);
+    webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC, vapidPrivate);
     const { data: activeAlerts, error } = await supabase.from("price_alerts").select("*").eq("is_active", true).limit(500);
     if (error) throw error;
     let evaluated = 0, triggered = 0, errors = 0;
