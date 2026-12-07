@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cryptotracker-shell-v10';
+const CACHE_NAME = 'cryptotracker-shell-v11';
 const APP_SHELL = [
   './',
   './index.html',
