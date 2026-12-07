@@ -484,13 +484,101 @@
 
   async function loadCashBalance() {
     const balance = await getCashLedgerBalance(true);
+    window.cashBalanceValue = balance;
     const element = document.getElementById('cashBalance');
     if (element) {
       element.textContent = balance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
       element.style.color = balance < 0 ? 'var(--r)' : 'var(--g)';
     }
+    if (typeof window.refreshIqdDisplay === 'function') window.refreshIqdDisplay();
     return balance;
   }
+
+  const currencyPreferences = { usdIqdRate: null, showIqd: true, updatedAt: null };
+
+  function publishCurrencyPreferences() {
+    window.cryptoTrackerCurrency = {
+      usdIqdRate: currencyPreferences.usdIqdRate,
+      showIqd: currencyPreferences.showIqd,
+      updatedAt: currencyPreferences.updatedAt
+    };
+    if (typeof window.refreshIqdDisplay === 'function') window.refreshIqdDisplay();
+  }
+
+  async function loadUserPreferences() {
+    const { data, error } = await db.from('user_preferences')
+      .select('usd_iqd_rate,show_iqd,updated_at')
+      .eq('user_id', activeUserId).maybeSingle();
+    if (error) throw error;
+
+    currencyPreferences.usdIqdRate = data?.usd_iqd_rate == null ? null : Number(data.usd_iqd_rate);
+    currencyPreferences.showIqd = data?.show_iqd !== false;
+    currencyPreferences.updatedAt = data?.updated_at || null;
+
+    const rateInput = document.getElementById('usdIqdRateInput');
+    const toggle = document.getElementById('showIqdToggle');
+    const message = document.getElementById('currencySettingsMessage');
+    if (rateInput) rateInput.value = currencyPreferences.usdIqdRate || '';
+    if (toggle) toggle.checked = currencyPreferences.showIqd;
+    if (message) message.textContent = currencyPreferences.usdIqdRate
+      ? 'سعر الصرف المحفوظ: 1 USD = ' + currencyPreferences.usdIqdRate.toLocaleString('en-US') + ' IQD'
+      : 'أدخل سعر الصرف ثم احفظه لبدء عرض القيم بالدينار.';
+    publishCurrencyPreferences();
+  }
+
+  async function persistUserPreferences() {
+    const { error } = await db.from('user_preferences').upsert({
+      user_id: activeUserId,
+      usd_iqd_rate: currencyPreferences.usdIqdRate,
+      show_iqd: currencyPreferences.showIqd,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'user_id' });
+    if (error) throw error;
+    currencyPreferences.updatedAt = new Date().toISOString();
+    publishCurrencyPreferences();
+  }
+
+  async function saveUsdIqdRate() {
+    if (!activeUserId) return;
+    const input = document.getElementById('usdIqdRateInput');
+    const message = document.getElementById('currencySettingsMessage');
+    const rate = Number(String(input?.value || '').replace(/,/g, '').trim());
+    if (!(rate > 0) || !Number.isFinite(rate)) {
+      if (message) message.textContent = 'أدخل سعر صرف صحيحاً أكبر من صفر.';
+      return;
+    }
+    try {
+      currencyPreferences.usdIqdRate = rate;
+      await persistUserPreferences();
+      if (message) message.textContent = 'تم حفظ سعر الصرف: 1 USD = ' + rate.toLocaleString('en-US') + ' IQD';
+      if (typeof window.generateIqdReport === 'function') window.generateIqdReport();
+    } catch (error) {
+      if (message) message.textContent = 'تعذّر حفظ سعر الصرف: ' + error.message;
+    }
+  }
+  window.saveUsdIqdRate = saveUsdIqdRate;
+
+  async function toggleIqdDisplay(show) {
+    if (!activeUserId) return;
+    const previous = currencyPreferences.showIqd;
+    currencyPreferences.showIqd = !!show;
+    publishCurrencyPreferences();
+    const message = document.getElementById('currencySettingsMessage');
+    try {
+      await persistUserPreferences();
+      if (message) message.textContent = currencyPreferences.showIqd
+        ? 'تم تفعيل عرض القيم بالدينار.'
+        : 'تم إخفاء القيم بالدينار. تبقى جميع الحسابات بالدولار كما هي.';
+      if (typeof window.generateIqdReport === 'function') window.generateIqdReport();
+    } catch (error) {
+      currencyPreferences.showIqd = previous;
+      const toggle = document.getElementById('showIqdToggle');
+      if (toggle) toggle.checked = previous;
+      publishCurrencyPreferences();
+      if (message) message.textContent = 'تعذّر حفظ الإعداد: ' + error.message;
+    }
+  }
+  window.toggleIqdDisplay = toggleIqdDisplay;
 
   async function addCashMovement(type) {
     if (!['deposit', 'withdrawal'].includes(type) || !activeUserId) return;
@@ -658,6 +746,7 @@
     document.body.classList.remove('auth-locked');
     addSignOutButton(user);
     try {
+      await loadUserPreferences();
       await loadPortfolio(user);
       await loadTransactions();
     } catch (error) {
