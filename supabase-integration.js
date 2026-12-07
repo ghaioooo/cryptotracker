@@ -96,6 +96,31 @@
     const themeButton = document.getElementById('themeBtn');
     if (themeButton) actions.append(themeButton);
 
+    const bell = document.createElement('button');
+    bell.id = 'ghNotificationBell';
+    bell.type = 'button';
+    bell.title = 'الإشعارات';
+    bell.setAttribute('aria-label', 'فتح الإشعارات');
+    bell.setAttribute('aria-expanded', 'false');
+    bell.innerHTML = '🔔<span class="gh-bell-count" id="ghNotificationUnreadCount">0</span>';
+
+    const notificationPanel = document.createElement('section');
+    notificationPanel.id = 'ghNotificationPanel';
+    notificationPanel.setAttribute('aria-label', 'مركز الإشعارات');
+    notificationPanel.innerHTML = '<div class="gh-notif-head"><div><div class="gh-notif-title">الإشعارات</div><div class="gh-notif-count" id="ghNotificationSummary">جارٍ تحميل الإشعارات...</div></div><div class="gh-notif-actions"><button type="button" data-notification-action="read-all">تحديد الكل كمقروء</button><button type="button" data-notification-action="clear-all">تنظيف الكل</button></div></div><div class="gh-notif-list" id="ghNotificationList"><div class="gh-notif-empty">جارٍ التحميل...</div></div>';
+
+    bell.addEventListener('click', () => {
+      const isOpen = notificationPanel.classList.toggle('open');
+      bell.setAttribute('aria-expanded', String(isOpen));
+      if (isOpen && typeof window.refreshNotificationCenter === 'function') window.refreshNotificationCenter();
+    });
+    document.addEventListener('click', event => {
+      if (!accountBox.contains(event.target)) {
+        notificationPanel.classList.remove('open');
+        bell.setAttribute('aria-expanded', 'false');
+      }
+    });
+
     const button = document.createElement('button');
     button.id = 'ghSignOut';
     button.className = 'btn';
@@ -119,8 +144,8 @@
       }
     });
 
-    actions.append(button);
-    accountBox.append(actions, emailLabel);
+    actions.append(bell, button);
+    accountBox.append(actions, emailLabel, notificationPanel);
     row.append(accountBox);
     const excelButton = document.querySelector('button[onclick*="fileInput"]');
     if (excelButton) excelButton.style.display = 'none';
