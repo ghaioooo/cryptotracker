@@ -185,7 +185,7 @@
       item.count++;
     }
     const metadata = new Map(metadataRows.map(row => [String(row.symbol).toUpperCase(), row]));
-    return [...ledger.entries()].filter(([,v]) => v.qty > 1e-12).map(([sym,v]) => {
+    const holdings = [...ledger.entries()].filter(([,v]) => v.qty > 1e-12).map(([sym,v]) => {
       const m = metadata.get(sym) || {};
       return {
         sym, id:m.coin_id || (typeof BN !== 'undefined' ? BN[sym] : null) || sym+'USDT',
@@ -194,6 +194,9 @@
         sector:m.sector || '—', realizedPL:v.realized, transactionCount:v.count
       };
     });
+    // Keep realized P/L from fully closed positions as well as currently open ones.
+    holdings.realizedPLTotal = [...ledger.values()].reduce((sum, item) => sum + item.realized, 0);
+    return holdings;
   }
 
   function formatNumber(value, maximumFractionDigits = 12, minimumFractionDigits = 0) {
