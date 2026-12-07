@@ -71,6 +71,8 @@ html.light-mode .stats{background:rgba(255,255,255,0.6)}
 html.light-mode .stat{background:rgba(240,243,248,0.8)}
 .stat-l{font-size:12px;color:var(--mut);margin-bottom:3px}
 .stat-v{font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700}
+.cash-actions{display:flex;gap:6px;margin-top:9px}.cash-actions button{flex:1;background:rgba(0,229,160,.09);border:1px solid rgba(0,229,160,.25);color:var(--g);border-radius:6px;padding:5px 7px;font:600 10px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}.cash-actions button:last-child{background:rgba(255,184,48,.08);border-color:rgba(255,184,48,.25);color:var(--y)}.cash-actions button:hover{filter:brightness(1.15)}
+@media(max-width:768px){.cash-actions button{font-size:10px;padding:6px 4px}}
 
 .status{padding:8px 24px;font-size:12px;display:flex;align-items:center;gap:8px;
   border-bottom:1px solid var(--bor);background:var(--sur)}
@@ -453,6 +455,7 @@ button,input,select{touch-action:manipulation}
   <div class="stat"><div class="stat-l">القيمة الحالية</div><div class="stat-v c" id="sVal">—</div></div>
   <div class="stat"><div class="stat-l">الربح / الخسارة</div><div class="stat-v" id="sPL">—</div></div>
   <div class="stat"><div class="stat-l">نسبة التغيير</div><div class="stat-v" id="sChg">—</div></div>
+  <div class="stat cash-stat"><div class="stat-l">💵 السيولة المتاحة (USDT)</div><div class="stat-v g" id="cashBalance">88.00</div><div class="cash-actions"><button type="button" onclick="addCashMovement('deposit')">＋ إيداع</button><button type="button" onclick="addCashMovement('withdrawal')">− سحب</button></div></div>
 </div>
 
 <!-- ADVANCED STATS SECTION -->
