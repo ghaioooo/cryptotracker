@@ -182,10 +182,11 @@ tfoot td{background:var(--sur2);padding:9px 8px;text-align:center;border-top:2px
 html.light-mode .btn-cols{background:rgba(0,102,204,0.08)}
 html.light-mode .btn-cols:hover{background:rgba(0,102,204,0.15)}
 .col-dropdown{
-  position:absolute;top:calc(100% + 8px);left:0;z-index:999;
+  position:fixed;top:0;left:0;z-index:1200;
   background:var(--sur2);border:1px solid var(--bor);border-radius:12px;
-  padding:12px;min-width:240px;box-shadow:0 8px 32px rgba(0,0,0,0.5);
-  display:none;
+  padding:12px;width:min(320px,calc(100vw - 24px));min-width:min(240px,calc(100vw - 24px));
+  max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;
+  box-shadow:0 8px 32px rgba(0,0,0,0.5);display:none;
 }
 .col-dropdown.open{display:block}
 html.light-mode .col-dropdown{box-shadow:0 8px 32px rgba(0,0,0,0.08);}
@@ -211,7 +212,7 @@ html.light-mode .col-act-btn:hover{background:rgba(0,102,204,0.15)}
 /* COIN VISIBILITY */
 .coin-toggle-wrap{position:relative}.btn-coins{background:rgba(0,229,160,.1);border:1px solid rgba(0,229,160,.3);color:var(--g)}.btn-coins:hover{background:rgba(0,229,160,.18)}
 html.light-mode .btn-coins{background:rgba(0,157,92,.08)}html.light-mode .btn-coins:hover{background:rgba(0,157,92,.15)}
-.coin-dropdown{position:absolute;top:calc(100% + 8px);left:0;z-index:999;background:var(--sur2);border:1px solid var(--bor);border-radius:12px;padding:12px;min-width:250px;max-width:min(320px,calc(100vw - 32px));box-shadow:0 8px 32px rgba(0,0,0,.5);display:none}.coin-dropdown.open{display:block}
+.coin-dropdown{position:fixed;top:0;left:0;z-index:1200;background:var(--sur2);border:1px solid var(--bor);border-radius:12px;padding:12px;width:min(320px,calc(100vw - 24px));min-width:min(250px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;box-shadow:0 8px 32px rgba(0,0,0,.5);display:none}.coin-dropdown.open{display:block}
 html.light-mode .coin-dropdown{box-shadow:0 8px 32px rgba(0,0,0,.08)}.coin-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:260px;overflow-y:auto}
 .coin-item{display:flex;align-items:center;gap:7px;cursor:pointer;padding:5px 8px;border-radius:7px;min-width:0}.coin-item:hover{background:rgba(0,229,160,.08)}
 .coin-item input{width:14px;height:14px;accent-color:var(--g);flex-shrink:0}.coin-item label{font-size:11px;color:var(--txt);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -366,7 +367,7 @@ html.light-mode .portfolio-controls{background:rgba(255,255,255,.8)}
 @media(max-width:420px){
   .portfolio-controls{gap:6px;padding:9px 10px}
   .portfolio-controls>.btn,.portfolio-controls .coin-toggle-wrap>.btn,.portfolio-controls .col-toggle-wrap>.btn{font-size:10px}
-  .coin-dropdown,.col-dropdown{left:auto;right:0;min-width:min(260px,calc(100vw - 44px))}
+  .coin-dropdown,.col-dropdown{min-width:min(260px,calc(100vw - 24px))}
 }
 
 /* Mobile dashboard and PWA safe-area support */
@@ -736,7 +737,25 @@ function loadCoinPreferences(){try{const saved=JSON.parse(localStorage.getItem(C
 function saveCoinPreferences(){localStorage.setItem(COIN_PREF_KEY,JSON.stringify([...hiddenCoins]));}
 function buildCoinGrid(){const grid=document.getElementById('coinGrid');if(!grid)return;grid.innerHTML='';[...coins].sort((a,b)=>a.sym.localeCompare(b.sym)).forEach(coin=>{const item=document.createElement('div');item.className='coin-item';const cb=document.createElement('input');cb.type='checkbox';cb.id='cb_coin_'+coin.sym;cb.checked=!hiddenCoins.has(coin.sym);cb.onchange=()=>toggleCoin(coin.sym,cb.checked);const label=document.createElement('label');label.htmlFor=cb.id;label.textContent=coin.sym;item.appendChild(cb);item.appendChild(label);grid.appendChild(item);});}
 function toggleCoin(sym,show){if(show)hiddenCoins.delete(sym);else hiddenCoins.add(sym);saveCoinPreferences();render();}
-function toggleCoinDropdown(e){e.stopPropagation();const dd=document.getElementById('coinDropdown');if(!dd.classList.contains('open'))buildCoinGrid();dd.classList.toggle('open');}
+function positionPortfolioDropdown(dd, trigger){
+  if(!dd||!trigger)return;
+  const rect=trigger.getBoundingClientRect();
+  const width=Math.min(320,window.innerWidth-24);
+  const left=Math.max(12,Math.min(rect.right-width,window.innerWidth-width-12));
+  const top=Math.min(rect.bottom+8,window.innerHeight-12);
+  dd.style.width=width+'px';dd.style.left=left+'px';dd.style.right='auto';
+  dd.style.top=top+'px';dd.style.maxHeight=Math.max(120,window.innerHeight-top-12)+'px';
+}
+function closePortfolioDropdowns(except){
+  ['coinDropdown','colDropdown'].forEach(id=>{const menu=document.getElementById(id);if(menu&&menu!==except)menu.classList.remove('open');});
+}
+function toggleCoinDropdown(e){
+  e.stopPropagation();
+  const dd=document.getElementById('coinDropdown'),opening=!dd.classList.contains('open');
+  closePortfolioDropdowns(dd);
+  if(opening){buildCoinGrid();dd.classList.add('open');positionPortfolioDropdown(dd,e.currentTarget);}
+  else dd.classList.remove('open');
+}
 function setAllCoins(show){if(show)hiddenCoins.clear();else coins.forEach(coin=>hiddenCoins.add(coin.sym));buildCoinGrid();saveCoinPreferences();render();}
 
 
@@ -807,11 +826,10 @@ function applyColVisibility(){
 
 function toggleColDropdown(e){
   e.stopPropagation();
-  const coinDd=document.getElementById('coinDropdown');
-  if(coinDd && !coinDd.closest('.coin-toggle-wrap').contains(e.target)) coinDd.classList.remove('open');
-  const dd = document.getElementById('colDropdown');
-  if(!dd.classList.contains('open')) buildColGrid();
-  dd.classList.toggle('open');
+  const dd=document.getElementById('colDropdown'),opening=!dd.classList.contains('open');
+  closePortfolioDropdowns(dd);
+  if(opening){buildColGrid();dd.classList.add('open');positionPortfolioDropdown(dd,e.currentTarget);}
+  else dd.classList.remove('open');
 }
 
 function setAllCols(show){
@@ -825,13 +843,21 @@ function setAllCols(show){
   applyColVisibility();
 }
 
-// Close dropdown on outside click
-document.addEventListener('click', e => {
-  const dd = document.getElementById('colDropdown');
-  if(dd && !dd.closest('.col-toggle-wrap').contains(e.target)){
-    dd.classList.remove('open');
-  }
+// Close both portfolio popovers when the user clicks outside them.
+document.addEventListener('click',e=>{
+  ['coinDropdown','colDropdown'].forEach(id=>{
+    const dd=document.getElementById(id),wrap=dd&&dd.parentElement;
+    if(dd&&wrap&&!wrap.contains(e.target))dd.classList.remove('open');
+  });
 });
+function repositionOpenPortfolioDropdowns(){
+  [['coinDropdown','.coin-toggle-wrap'],['colDropdown','.col-toggle-wrap']].forEach(([id,selector])=>{
+    const dd=document.getElementById(id),wrap=dd&&dd.closest(selector),trigger=wrap&&wrap.querySelector('button');
+    if(dd&&dd.classList.contains('open'))positionPortfolioDropdown(dd,trigger);
+  });
+}
+window.addEventListener('resize',repositionOpenPortfolioDropdowns);
+window.addEventListener('scroll',repositionOpenPortfolioDropdowns,true);
 
 function setStatus(type,msg){
   document.getElementById('statusDot').className='dot '+(type==='ok'?'dok':type==='err'?'derr':'dwait');
