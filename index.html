@@ -73,6 +73,13 @@ html.light-mode .stat{background:rgba(240,243,248,0.8)}
 .stat-v{font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700}
 .cash-actions{display:flex;gap:6px;margin-top:9px}.cash-actions button{flex:1;background:rgba(0,229,160,.09);border:1px solid rgba(0,229,160,.25);color:var(--g);border-radius:6px;padding:5px 7px;font:600 10px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}.cash-actions button:last-child{background:rgba(255,184,48,.08);border-color:rgba(255,184,48,.25);color:var(--y)}.cash-actions button:hover{filter:brightness(1.15)}
 .stat-iqd{font:500 10px 'JetBrains Mono',monospace;color:var(--mut);margin-top:5px;direction:ltr;text-align:right;min-height:14px}
+.featured-coin-stat{display:flex;flex-direction:column;justify-content:center;min-height:100%}
+.featured-coin-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;min-width:0}
+.featured-coin-logo{width:30px;height:30px;border-radius:8px;object-fit:contain;flex:0 0 30px}
+.featured-coin-name{font-size:12px;font-weight:700;color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.featured-coin-symbol{font:10px 'JetBrains Mono',monospace;color:var(--mut);direction:ltr}
+.featured-coin-price{font:700 clamp(19px,2.3vw,27px) 'JetBrains Mono',monospace;color:var(--c);direction:ltr;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.featured-coin-caption{font-size:10px;color:var(--mut);margin-top:4px}
 .currency-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;align-items:center}
 .currency-setting-card{background:var(--sur2);border:1px solid var(--bor);border-radius:10px;padding:13px}
 .currency-setting-label{font-size:12px;font-weight:700;color:var(--txt);margin-bottom:5px}
@@ -472,6 +479,7 @@ button,input,select{touch-action:manipulation}
   <div class="stat"><div class="stat-l">الربح / الخسارة</div><div class="stat-v" id="sPL">—</div><div class="stat-iqd" id="sPLIqd" hidden></div></div>
   <div class="stat"><div class="stat-l">نسبة التغيير</div><div class="stat-v" id="sChg">—</div></div>
   <div class="stat cash-stat"><div class="stat-l">💵 السيولة المتاحة (USDT)</div><div class="stat-v g" id="cashBalance">88.00</div><div class="stat-iqd" id="cashBalanceIqd" hidden></div><div class="cash-actions"><button type="button" onclick="addCashMovement('deposit')">＋ إيداع</button><button type="button" onclick="addCashMovement('withdrawal')">− سحب</button></div></div>
+  <div class="stat featured-coin-stat" id="featuredCoinCard"><div class="stat-l">⭐ العملة المفضلة</div><div class="featured-coin-head"><img class="featured-coin-logo" id="featuredCoinLogo" src="https://s2.coinmarketcap.com/static/img/coins/64x64/1.png" alt="BTC"><div style="min-width:0"><div class="featured-coin-name" id="featuredCoinName">Bitcoin</div><div class="featured-coin-symbol" id="featuredCoinSymbol">BTC</div></div></div><div class="featured-coin-price" id="featuredCoinPrice">—</div><div class="featured-coin-caption">السعر الحالي مقابل USDT</div></div>
 </div>
 
 <details class="section-accordion" id="walletSettingsAccordion">
@@ -485,6 +493,11 @@ button,input,select{touch-action:manipulation}
           <input id="usdIqdRateInput" type="number" min="0.0001" step="0.0001" inputmode="decimal" placeholder="مثال: 1500" aria-label="سعر صرف الدولار بالدينار">
           <button type="button" onclick="saveUsdIqdRate()">حفظ السعر</button>
         </div>
+      </div>
+      <div class="currency-setting-card">
+        <div class="currency-setting-label">العملة المفضلة في لوحة المحفظة</div>
+        <div class="currency-setting-help">اختر العملة التي تريد متابعة سعرها مباشرة بجانب بطاقة السيولة المتاحة.</div>
+        <div class="currency-rate-row"><select id="featuredCoinSelect" onchange="saveFeaturedCoin(this.value)" aria-label="اختيار العملة المفضلة" style="width:100%;background:var(--bg);border:1px solid var(--bor);border-radius:7px;padding:10px;color:var(--txt);font:13px 'JetBrains Mono',monospace"><option value="BTC">BTC — Bitcoin</option><option value="ETH">ETH — Ethereum</option><option value="SOL">SOL — Solana</option><option value="BNB">BNB — BNB</option><option value="XRP">XRP — XRP</option><option value="ADA">ADA — Cardano</option><option value="LINK">LINK — Chainlink</option><option value="DOT">DOT — Polkadot</option><option value="AVAX">AVAX — Avalanche</option><option value="ARB">ARB — Arbitrum</option><option value="OP">OP — Optimism</option><option value="APT">APT — Aptos</option><option value="SUI">SUI — Sui</option><option value="ATOM">ATOM — Cosmos</option><option value="FET">FET — Artificial Superintelligence</option><option value="GALA">GALA — Gala</option><option value="SEI">SEI — Sei</option><option value="VET">VET — VeChain</option><option value="ONDO">ONDO — Ondo</option><option value="PYR">PYR — Vulcan Forged</option><option value="USDT">USDT — Tether</option></select></div>
       </div>
       <div class="currency-setting-card">
         <div class="currency-toggle">
@@ -684,11 +697,11 @@ button,input,select{touch-action:manipulation}
 </details>
 
 <script>
-const BN={BTC:'BTCUSDT',SOL:'SOLUSDT',FET:'FETUSDT',ADA:'ADAUSDT',LINK:'LINKUSDT',
+const BN={BTC:'BTCUSDT',BNB:'BNBUSDT',SOL:'SOLUSDT',FET:'FETUSDT',ADA:'ADAUSDT',LINK:'LINKUSDT',
   XRP:'XRPUSDT',APT:'APTUSDT',ETH:'ETHUSDT',ARB:'ARBUSDT',AVAX:'AVAXUSDT',
   OP:'OPUSDT',GALA:'GALAUSDT',DOT:'DOTUSDT',SEI:'SEIUSDT',PYR:'PYRUSDT',
   ATOM:'ATOMUSDT',SUI:'SUIUSDT',VET:'VETUSDT',ONDO:'ONDOUSDT'};
-const COLORS={BTC:'#f7931a',SOL:'#9945ff',FET:'#1a7abf',ADA:'#0033ad',LINK:'#2a5ada',
+const COLORS={BTC:'#f7931a',BNB:'#f3ba2f',SOL:'#9945ff',FET:'#1a7abf',ADA:'#0033ad',LINK:'#2a5ada',
   XRP:'#00aae4',APT:'#00d4aa',ETH:'#627eea',ARB:'#28a0f0',AVAX:'#e84142',
   OP:'#ff0420',GALA:'#00c2ff',DOT:'#e6007a',SEI:'#9d1f1f',PYR:'#ffb400',
   ATOM:'#6f4e9c',SUI:'#4da2ff',VET:'#15bdff',ONDO:'#1a56db'};
@@ -696,6 +709,7 @@ const COLORS={BTC:'#f7931a',SOL:'#9945ff',FET:'#1a7abf',ADA:'#0033ad',LINK:'#2a5
 // CoinMarketCap slugs → for links + logos (CMC IDs for logo CDN)
 const CMC={
   BTC: {slug:'bitcoin',         id:1},
+  BNB: {slug:'bnb',              id:1839},
   ETH: {slug:'ethereum',        id:1027},
   SOL: {slug:'solana',          id:5426},
   XRP: {slug:'xrp',             id:52},
@@ -860,6 +874,22 @@ loadColumnPreferences();
 applyColVisibility();
 
 // ── FETCH PRICES (Binance) ────────────────────────────────────────
+const FEATURED_COIN_NAMES={BTC:"Bitcoin",ETH:"Ethereum",SOL:"Solana",BNB:"BNB",XRP:"XRP",ADA:"Cardano",LINK:"Chainlink",DOT:"Polkadot",AVAX:"Avalanche",ARB:"Arbitrum",OP:"Optimism",APT:"Aptos",SUI:"Sui",ATOM:"Cosmos",FET:"Artificial Superintelligence",GALA:"Gala",SEI:"Sei",VET:"VeChain",ONDO:"Ondo",PYR:"Vulcan Forged",USDT:"Tether"};
+function updateFeaturedCoinCard(){
+  const sym=String(window.cryptoTrackerPreferences?.featuredCoinSymbol||"BTC").toUpperCase();
+  const logo=document.getElementById("featuredCoinLogo"),nameEl=document.getElementById("featuredCoinName");
+  const symbolEl=document.getElementById("featuredCoinSymbol"),priceEl=document.getElementById("featuredCoinPrice");
+  if(!logo||!priceEl)return;
+  logo.src=cmcLogo(sym);logo.alt=sym;nameEl.textContent=FEATURED_COIN_NAMES[sym]||sym;symbolEl.textContent=sym;
+  const live=sym==="USDT"?{p:1}:lp[BN[sym]];
+  if(live&&Number.isFinite(Number(live.p))){
+    const p=Number(live.p),decimals=p>=1000?2:p>=1?4:Math.min(10,Math.max(6,Math.ceil(-Math.log10(p))+3));
+    priceEl.textContent="$"+p.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:decimals});
+    priceEl.title=priceEl.textContent+" USDT";
+  }else{priceEl.textContent="—";priceEl.title="بانتظار تحديث السعر";}
+}
+window.updateFeaturedCoinCard=updateFeaturedCoinCard;
+
 function startPriceAutoRefresh(){
   if(priceRefreshTimer) return;
   priceRefreshTimer=setInterval(()=>{
@@ -878,7 +908,9 @@ async function fetchPrices(){
   btn.disabled=true; ico.className='spin'; ico.textContent='🔄';
   setStatus('wait','📡 جاري جلب الأسعار من Binance...');
   try{
-    const syms=[...new Set(coins.filter(c=>c.sym!=='USDT').map(c=>c.id).filter(Boolean))];
+    const selectedFeatured=String(window.cryptoTrackerPreferences?.featuredCoinSymbol||"BTC").toUpperCase();
+    const featuredPair=selectedFeatured==="USDT"?null:BN[selectedFeatured];
+    const syms=[...new Set([...coins.filter(c=>c.sym!=="USDT").map(c=>c.id).filter(Boolean),...(featuredPair?[featuredPair]:[])])];
     if(!syms.length){
       pricesLoaded=true;
       setStatus('ok','لا توجد عملات تحتاج أسعاراً حية؛ تم تقييم USDT بسعر 1.00');
@@ -1082,6 +1114,7 @@ function render(){
   if(document.getElementById('chartsSection').classList.contains('show'))initCharts();
   updateAdvancedStats();
   updateIqdDisplay();
+  updateFeaturedCoinCard();
 }
 
 function srt(col){
