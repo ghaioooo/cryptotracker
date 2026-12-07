@@ -72,14 +72,15 @@
       errorBox.textContent = '';
       const email = document.getElementById('ghLoginEmail').value.trim();
       const password = document.getElementById('ghLoginPassword').value;
-      const { data, error } = await db.auth.signInWithPassword({ email, password });
-      if (error) {
-        errorBox.textContent = 'تعذّر تسجيل الدخول: ' + error.message;
+      try {
+        const { data, error } = await db.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        await enterApp(data.user);
+      } catch (error) {
+        errorBox.textContent = 'تعذّر تسجيل الدخول: ' + (error.message || 'تحقق من الاتصال وحاول مجدداً');
         button.disabled = false;
         button.textContent = 'تسجيل الدخول';
-        return;
       }
-      await enterApp(data.user);
     });
   }
 
