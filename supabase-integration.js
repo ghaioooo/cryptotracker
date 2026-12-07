@@ -350,7 +350,7 @@
   const TX_FILTER_MODES = new Set(['all','today','7','30','month','custom']);
 
   function validFilterDate(value) {
-    return typeof value === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(value) &&
+    return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
       !Number.isNaN(new Date(value + 'T00:00:00').getTime());
   }
 
