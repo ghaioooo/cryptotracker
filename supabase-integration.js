@@ -457,6 +457,71 @@
     filterTransactionHistory();
   }
 
+  function cashMovementForTransaction(tx) {
+    if (!tx || String(tx.notes || '').startsWith('Imported from crypto plan 2026')) return 0;
+    const gross = Number(tx.price_usdt) * Number(tx.quantity);
+    const fee = Number(tx.fee_usdt || 0);
+    return tx.side === 'buy' ? -(gross + fee) : tx.side === 'sell' ? gross - fee : 0;
+  }
+
+  async function getCashLedgerBalance(ensureOpening = false) {
+    if (!activeUserId) throw new Error('لا يوجد مستخدم مسجل');
+    let { data, error } = await db.from('cash_ledger').select('amount,entry_type').eq('user_id', activeUserId);
+    if (error) throw error;
+    if (ensureOpening && !(data || []).some(row => row.entry_type === 'opening')) {
+      const { error: openingError } = await db.from('cash_ledger').insert({
+        user_id: activeUserId, entry_type: 'opening', amount: 88,
+        notes: 'الرصيد الفعلي عند تفعيل سجل السيولة'
+      });
+      if (openingError && openingError.code !== '23505') throw openingError;
+      const refreshed = await db.from('cash_ledger').select('amount,entry_type').eq('user_id', activeUserId);
+      if (refreshed.error) throw refreshed.error;
+      data = refreshed.data || [];
+    }
+    return (data || []).reduce((sum, row) => sum + Number(row.amount || 0), 0);
+  }
+
+  async function loadCashBalance() {
+    const balance = await getCashLedgerBalance(true);
+    const element = document.getElementById('cashBalance');
+    if (element) {
+      element.textContent = balance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+      element.style.color = balance < 0 ? 'var(--r)' : 'var(--g)';
+    }
+    return balance;
+  }
+
+  async function addCashMovement(type) {
+    if (!['deposit', 'withdrawal'].includes(type) || !activeUserId) return;
+    const label = type === 'deposit' ? 'الإيداع' : 'السحب';
+    const rawAmount = prompt('أدخل مبلغ ' + label + ' بعملة USDT:');
+    if (rawAmount === null) return;
+    const amount = parseFormattedNumber(rawAmount);
+    if (!(amount > 0) || !Number.isFinite(amount)) {
+      alert('أدخل مبلغاً صحيحاً أكبر من صفر');
+      return;
+    }
+    const note = prompt('ملاحظة (اختياري):') || '';
+    try {
+      const balance = await getCashLedgerBalance(true);
+      if (type === 'withdrawal' && amount > balance + 1e-8) {
+        alert('رصيد USDT غير كافٍ. المتاح: ' + balance.toFixed(2) + ' USDT');
+        return;
+      }
+      const { error } = await db.from('cash_ledger').insert({
+        user_id: activeUserId,
+        entry_type: type,
+        amount: type === 'deposit' ? amount : -amount,
+        notes: note.trim() || (type === 'deposit' ? 'إيداع يدوي' : 'سحب يدوي')
+      });
+      if (error) throw error;
+      await loadCashBalance();
+    } catch (error) {
+      alert('تعذّر تسجيل الحركة: ' + error.message);
+    }
+  }
+  window.addCashMovement = addCashMovement;
+
   async function editTransaction(id) {
     const {data:tx,error}=await db.from('portfolio_transactions').select('*').eq('id',id).eq('user_id',activeUserId).single();
     if(error){setStatus('err','تعذّر فتح الصفقة: '+error.message);return;}
@@ -501,6 +566,7 @@
     const {data:userData}=await db.auth.getUser();
     await loadPortfolio(userData.user);
     await loadTransactions();
+    await loadCashBalance();
     document.getElementById('txMessage').textContent=successMessage;
   }
 
@@ -517,6 +583,18 @@
       : [...all,{...payload,id:'__new__',user_id:activeUserId,created_at:new Date().toISOString()}];
     try { derivePortfolio(candidate,[]); }
     catch(err){msg.textContent='لا يمكن حفظ العملية لأن سجل الصفقات الناتج غير صالح: '+err.message;return;}
+    try {
+      const cashBalance = await getCashLedgerBalance(true);
+      const previous = editingTransactionId ? all.find(tx => tx.id === editingTransactionId) : null;
+      const projectedBalance = cashBalance - cashMovementForTransaction(previous) + cashMovementForTransaction(payload);
+      if (projectedBalance < -1e-8) {
+        msg.textContent='رصيد USDT غير كافٍ لهذه الصفقة. الرصيد المتاح: '+cashBalance.toFixed(2)+' USDT';
+        return;
+      }
+    } catch(err) {
+      msg.textContent='تعذّر التحقق من رصيد USDT: '+err.message;
+      return;
+    }
     button.disabled=true;msg.textContent=editingTransactionId?'جارٍ تحديث الصفقة...':'جارٍ حفظ الصفقة...';
     const result=editingTransactionId
       ? await db.from('portfolio_transactions').update(payload).eq('id',editingTransactionId).eq('user_id',activeUserId)
@@ -544,6 +622,7 @@
     const nextCoins = derivePortfolio(txResult.data || [], holdingsResult.data || []);
     coins = nextCoins;
     updateCoinSuggestions();
+    await loadCashBalance();
     if (!coins.length) {
       document.getElementById('tbody').innerHTML =
         '<tr class="sk"><td colspan="11">لا توجد صفقات بعد. أضف أول صفقة من صفحة الصفقات عند تفعيلها.</td></tr>';
