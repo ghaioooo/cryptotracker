@@ -444,9 +444,19 @@
         input.dataset.previewBound = 'true';
         input.addEventListener('input', renderTransactionPreview);
         input.addEventListener('change', renderTransactionPreview);
+        if (id === 'txSymbol') {
+          input.addEventListener('input', () => {
+            if (typeof window.updateTransactionMarketPrice === 'function') window.updateTransactionMarketPrice();
+          });
+          input.addEventListener('change', () => {
+            if (typeof window.updateTransactionMarketPrice === 'function') window.updateTransactionMarketPrice();
+            if (typeof window.fetchPrices === 'function') window.fetchPrices();
+          });
+        }
       }
     });
     renderTransactionPreview();
+    if (typeof window.updateTransactionMarketPrice === 'function') window.updateTransactionMarketPrice();
   }
   window.renderTransactionPreview = renderTransactionPreview;
 
