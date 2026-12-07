@@ -498,7 +498,7 @@
     return balance;
   }
 
-  const currencyPreferences = { usdIqdRate: null, showIqd: true, updatedAt: null };
+  const currencyPreferences = { usdIqdRate: null, showIqd: true, featuredCoinSymbol: "BTC", updatedAt: null };
 
   function publishCurrencyPreferences() {
     window.cryptoTrackerCurrency = {
@@ -506,21 +506,25 @@
       showIqd: currencyPreferences.showIqd,
       updatedAt: currencyPreferences.updatedAt
     };
+    window.cryptoTrackerPreferences = { featuredCoinSymbol: currencyPreferences.featuredCoinSymbol };
     if (typeof window.refreshIqdDisplay === 'function') window.refreshIqdDisplay();
   }
 
   async function loadUserPreferences() {
     const { data, error } = await db.from('user_preferences')
-      .select('usd_iqd_rate,show_iqd,updated_at')
+      .select('usd_iqd_rate,show_iqd,featured_coin_symbol,updated_at')
       .eq('user_id', activeUserId).maybeSingle();
     if (error) throw error;
 
     currencyPreferences.usdIqdRate = data?.usd_iqd_rate == null ? null : Number(data.usd_iqd_rate);
     currencyPreferences.showIqd = data?.show_iqd !== false;
+    currencyPreferences.featuredCoinSymbol = String(data?.featured_coin_symbol || "BTC").toUpperCase();
     currencyPreferences.updatedAt = data?.updated_at || null;
 
     const rateInput = document.getElementById('usdIqdRateInput');
     const toggle = document.getElementById('showIqdToggle');
+    const featuredSelect = document.getElementById("featuredCoinSelect");
+    if (featuredSelect) featuredSelect.value = currencyPreferences.featuredCoinSymbol;
     const message = document.getElementById('currencySettingsMessage');
     if (rateInput) rateInput.value = currencyPreferences.usdIqdRate || '';
     if (toggle) toggle.checked = currencyPreferences.showIqd;
@@ -535,6 +539,7 @@
       user_id: activeUserId,
       usd_iqd_rate: currencyPreferences.usdIqdRate,
       show_iqd: currencyPreferences.showIqd,
+      featured_coin_symbol: currencyPreferences.featuredCoinSymbol,
       updated_at: new Date().toISOString()
     }, { onConflict: 'user_id' });
     if (error) throw error;
@@ -593,6 +598,32 @@
     }
   }
   window.toggleIqdDisplay = toggleIqdDisplay;
+
+  async function saveFeaturedCoin(symbol) {
+    if (!activeUserId) return;
+    const allowed = new Set(["BTC","ETH","SOL","BNB","XRP","ADA","LINK","DOT","AVAX","ARB","OP","APT","SUI","ATOM","FET","GALA","SEI","VET","ONDO","PYR","USDT"]);
+    const next = String(symbol || "").toUpperCase();
+    const message = document.getElementById("currencySettingsMessage");
+    if (!allowed.has(next)) { if(message) message.textContent = "العملة المختارة غير مدعومة."; return; }
+    const previous = currencyPreferences.featuredCoinSymbol;
+    currencyPreferences.featuredCoinSymbol = next;
+    publishCurrencyPreferences();
+    const select = document.getElementById("featuredCoinSelect");
+    if (select) select.value = next;
+    if (typeof window.updateFeaturedCoinCard === "function") window.updateFeaturedCoinCard();
+    try {
+      await persistUserPreferences();
+      if (message) message.textContent = "تم حفظ العملة المفضلة: " + next;
+      if (typeof window.fetchPrices === "function") await window.fetchPrices();
+    } catch (error) {
+      currencyPreferences.featuredCoinSymbol = previous;
+      if (select) select.value = previous;
+      publishCurrencyPreferences();
+      if (typeof window.updateFeaturedCoinCard === "function") window.updateFeaturedCoinCard();
+      if (message) message.textContent = "تعذّر حفظ العملة المفضلة: " + error.message;
+    }
+  }
+  window.saveFeaturedCoin = saveFeaturedCoin;
 
   async function addCashMovement(type) {
     if (!['deposit', 'withdrawal'].includes(type) || !activeUserId) return;
