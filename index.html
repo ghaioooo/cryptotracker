@@ -58,7 +58,7 @@ html.light-mode .btn-price:hover{background:rgba(0,157,92,0.15)}
 .btn-theme:hover{background:rgba(157,111,255,0.22)}
 .theme-icon{font-size:15px;line-height:1}
 #ghAccountBox{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
-#ghAccountActions{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+#ghAccountActions{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
 #ghAccountActions .btn-theme{flex:0 0 32px;width:32px;height:32px;min-width:32px;padding:0}
 #ghAccountActions #ghSignOut{flex:0 0 auto;padding:8px 12px;white-space:nowrap}
 .spin{display:inline-block;animation:spin .7s linear infinite}
@@ -434,7 +434,7 @@ button,input,select{touch-action:manipulation}
 #ghNotificationBell svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 20px}
 #ghNotificationBell .gh-bell-count{position:absolute;top:-6px;left:-6px;min-width:17px;height:17px;padding:0 4px;border-radius:20px;background:var(--r);color:#fff;font:700 10px/17px 'JetBrains Mono',monospace;text-align:center;border:2px solid var(--sur);display:none}
 #ghNotificationBell .gh-bell-count.show{display:block}
-#ghNotificationPanel{position:absolute;top:calc(100% + 9px);right:0;width:min(370px,calc(100vw - 24px));max-height:min(70vh,520px);overflow:hidden;display:none;flex-direction:column;background:var(--sur);border:1px solid var(--bor);border-radius:13px;box-shadow:0 14px 40px rgba(0,0,0,.28);z-index:1200;text-align:right}
+#ghNotificationPanel{position:absolute;top:calc(100% + 8px);right:0;width:min(370px,calc(100vw - 24px));max-height:min(70vh,520px);overflow:hidden;display:none;flex-direction:column;background:var(--sur);border:1px solid var(--bor);border-radius:13px;box-shadow:0 14px 40px rgba(0,0,0,.28);z-index:1200;text-align:right}
 #ghNotificationPanel.open{display:flex}
 .gh-notif-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;border-bottom:1px solid var(--bor)}
 .gh-notif-title{font-size:13px;font-weight:700;color:var(--txt)}
@@ -452,7 +452,7 @@ button,input,select{touch-action:manipulation}
 .gh-notif-meta{font-size:10px;color:var(--mut);margin-top:3px}
 .gh-notif-item-actions{margin-top:7px}
 .gh-notif-empty{padding:26px 12px;text-align:center;color:var(--mut);font-size:12px}
-@media(max-width:768px){#ghNotificationPanel{position:fixed;top:calc(env(safe-area-inset-top) + 62px);right:12px;left:12px;width:auto;max-height:70vh}.gh-notif-head{align-items:flex-start;flex-direction:column}}
+@media(max-width:768px){#ghNotificationPanel{position:absolute;top:calc(100% + 8px);right:0;left:auto;width:min(370px,calc(100vw - 24px));max-height:70vh}.gh-notif-head{align-items:flex-start;flex-direction:column}}
 
 </style>
 </head>
