@@ -1,0 +1,1 @@
+create index if not exists alert_history_alert_id_idx on public.alert_history (alert_id) where alert_id is not null;
