@@ -733,6 +733,7 @@
 
     const nextCoins = derivePortfolio(txResult.data || [], holdingsResult.data || []);
     coins = nextCoins;
+    window.cryptoTrackerRealizedPL = Number(nextCoins.realizedPLTotal) || 0;
     updateCoinSuggestions();
     await loadCashBalance();
     if (!coins.length) {
