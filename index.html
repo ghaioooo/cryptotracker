@@ -13,7 +13,6 @@
 <link rel="apple-touch-icon" href="./icons/bitcoin-192.svg">
 <title>CryptoTracker</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
 <style>
 :root{
@@ -65,37 +64,6 @@ html.light-mode .btn-price:hover{background:rgba(0,157,92,0.15)}
 @keyframes spin{to{transform:rotate(360deg)}}
 .upd{font-size:10px;color:var(--mut)}
 .upd span{color:var(--c);font-family:'JetBrains Mono',monospace}
-
-/* DROP ZONE */
-.dropzone{
-  margin:16px 24px;border:2px dashed var(--bor);border-radius:14px;
-  padding:28px 20px;text-align:center;transition:all .2s;cursor:pointer;
-  background:rgba(13,21,36,0.5);
-}
-html.light-mode .dropzone{background:rgba(240,243,248,0.5);}
-.dropzone.drag{border-color:var(--c);background:rgba(0,212,255,0.06)}
-.dropzone.hidden{display:none}
-.dz-icon{font-size:32px;margin-bottom:10px}
-.dz-title{font-size:15px;font-weight:600;color:var(--txt);margin-bottom:6px}
-.dz-sub{font-size:12px;color:var(--mut);margin-bottom:16px}
-.dz-steps{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin-top:12px}
-.dz-step{text-align:center;max-width:160px}
-.dz-step-n{width:26px;height:26px;border-radius:50%;background:rgba(0,212,255,0.12);
-  border:1px solid rgba(0,212,255,0.3);color:var(--c);font-size:12px;font-weight:700;
-  display:flex;align-items:center;justify-content:center;margin:0 auto 6px}
-.dz-step-t{font-size:11px;color:var(--mut)}
-.file-input{display:none}
-
-/* HOW TO */
-.howto{
-  margin:0 24px 12px;background:rgba(0,212,255,0.05);
-  border:1px solid rgba(0,212,255,0.15);border-radius:10px;padding:12px 16px;
-}
-html.light-mode .howto{background:rgba(0,102,204,0.04);border-color:rgba(0,102,204,0.15)}
-.howto-title{font-size:14px;font-weight:600;color:var(--c);margin-bottom:8px}
-.howto-steps{display:flex;gap:16px;flex-wrap:wrap}
-.hs{font-size:11px;color:var(--mut);display:flex;align-items:flex-start;gap:6px}
-.hs-n{color:var(--c);font-weight:700;flex-shrink:0}
 
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;padding:16px 24px;border-bottom:1px solid var(--bor);background:var(--sur)}
 html.light-mode .stats{background:rgba(255,255,255,0.6)}
@@ -381,8 +349,6 @@ button,input,select{touch-action:manipulation}
   .btn-row{width:100%;gap:6px}
   .btn-row .btn{flex:1;justify-content:center;padding:9px 10px;font-size:11px}
   #ghUserLabel{display:none}
-  .dropzone{margin:12px;padding:20px 12px}
-  .howto{margin:0 12px 10px;padding:10px}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr));padding:13px 12px;gap:8px}
   .stat{min-width:0;padding:11px}
   .stat-l{font-size:11px}
@@ -463,12 +429,9 @@ button,input,select{touch-action:manipulation}
   <div class="hdr-row">
     <div class="brand">
       <h1>CryptoTracker</h1>
-      <p id="srcLabel">ارفع ملف Excel لبدء التشغيل · أسعار حية من Binance</p>
+      <p id="srcLabel">محفظتك محفوظة في Supabase · أسعار حية من Binance</p>
     </div>
     <div class="btn-row">
-      <button class="btn btn-file" onclick="document.getElementById('fileInput').click()">
-        📂 تحميل ملف Excel
-      </button>
       <button class="btn btn-price" id="priceBtn" onclick="fetchPrices()" disabled>
         <span id="priceIco">🔄</span> تحديث الأسعار
       </button>
@@ -480,34 +443,10 @@ button,input,select{touch-action:manipulation}
   <div class="upd" id="updLine">—</div>
   <div class="status" id="statusBar">
     <div class="dot dwait" id="statusDot"></div>
-    <span id="statusTxt">في انتظار تحميل ملف Excel...</span>
+    <span id="statusTxt">جاري الاتصال بالمحفظة...</span>
   </div>
 </div>
 
-<!-- DROP ZONE -->
-<div class="dropzone" id="dropzone"
-  ondragover="ev(event,'over')" ondragleave="ev(event,'leave')" ondrop="ev(event,'drop')"
-  onclick="document.getElementById('fileInput').click()">
-  <div class="dz-icon">📊</div>
-  <div class="dz-title">اسحب ملف Excel هنا أو اضغط للاختيار</div>
-  <div class="dz-sub">يدعم .xlsx · يقرأ ورقة "Portfolio Summary" مباشرة</div>
-  <div class="dz-steps">
-    <div class="dz-step"><div class="dz-step-n">1</div><div class="dz-step-t">افتح ملفك في Drive أو جهازك</div></div>
-    <div class="dz-step"><div class="dz-step-n">2</div><div class="dz-step-t">نزّله كـ xlsx من File → Download</div></div>
-    <div class="dz-step"><div class="dz-step-n">3</div><div class="dz-step-t">اسحبه هنا أو اضغط لاختياره</div></div>
-  </div>
-</div>
-
-<input type="file" id="fileInput" class="file-input" accept=".xlsx,.xls" onchange="onFile(this.files[0])">
-
-<div class="howto" id="howto" style="display:none">
-  <div class="howto-title">💡 كيف تحدّث البيانات لاحقاً</div>
-  <div class="howto-steps">
-    <div class="hs"><span class="hs-n">1</span><span>عدّل ملف Excel في Drive</span></div>
-    <div class="hs"><span class="hs-n">2</span><span>نزّله: File → Download → xlsx</span></div>
-    <div class="hs"><span class="hs-n">3</span><span>اضغط "تحميل ملف Excel" وارفع النسخة الجديدة</span></div>
-  </div>
-</div>
 
 <div class="stats">
   <div class="stat"><div class="stat-l">إجمالي الاستثمار</div><div class="stat-v b" id="sInv">—</div></div>
@@ -870,76 +809,6 @@ loadCoinPreferences();
 // Restore the user's last column visibility choices on every visit.
 loadColumnPreferences();
 applyColVisibility();
-
-// ── DRAG & DROP ──────────────────────────────────────────────────
-function ev(e,t){
-  e.preventDefault();
-  const dz=document.getElementById('dropzone');
-  if(t==='over') dz.classList.add('drag');
-  else if(t==='leave') dz.classList.remove('drag');
-  else if(t==='drop'){ dz.classList.remove('drag'); onFile(e.dataTransfer.files[0]); }
-}
-
-// ── READ EXCEL FILE ──────────────────────────────────────────────
-function onFile(file){
-  if(!file) return;
-  if(!file.name.match(/\.xlsx?$/i)){
-    setStatus('err','❌ الملف يجب أن يكون بصيغة .xlsx');
-    return;
-  }
-  setStatus('wait',`📖 جاري قراءة ${file.name}...`);
-  const reader=new FileReader();
-  reader.onload=function(e){
-    try{
-      const buf=e.target.result;
-      const wb=XLSX.read(buf,{type:'array'});
-
-      // Try "Portfolio Summary" sheet
-      const sheetName=wb.SheetNames.find(n=>n.includes('Portfolio')) || wb.SheetNames[0];
-      const ws=wb.Sheets[sheetName];
-      if(!ws) throw new Error('لم يتم إيجاد ورقة البيانات');
-
-      const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:null});
-
-      // Find coin header row
-      let hdrIdx=rows.findIndex(r=>r&&r[0]==='Coin');
-      if(hdrIdx<0) throw new Error('لم يتم إيجاد صف "Coin" في الورقة');
-
-      coins=[];
-      for(let i=hdrIdx+1;i<rows.length;i++){
-        const r=rows[i];
-        if(!r||!r[0]||typeof r[0]!=='string') continue;
-        const sym=r[0].trim().toUpperCase();
-        if(sym==='العملة'||!BN[sym]) continue;
-        coins.push({
-          sym, id:BN[sym], color:COLORS[sym]||'#888',
-          qty: +r[1]||0, inv:  +r[2]||0, avg:  +r[3]||0,
-          buy: +r[8]||0, sell: +r[9]||0, cap:  +r[12]||0,
-          mc:  +r[15]||0,ts:   +r[16]||0,fdv:  +r[17]||0,
-          sup: +r[18]||0,mst:  +r[19]||0,
-          sector:r[21]||'—',
-        });
-      }
-
-      if(coins.length===0) throw new Error('لم يتم العثور على بيانات عملات');
-
-      // Hide dropzone, show howto
-      document.getElementById('dropzone').classList.add('hidden');
-      document.getElementById('howto').style.display='block';
-      document.getElementById('priceBtn').disabled=false;
-      document.getElementById('srcLabel').textContent=
-        `📂 ${file.name} · ${coins.length} عملة · بيانات حية من Binance`;
-      buildSectorFilters();
-      setStatus('ok',`✅ تم تحميل ${coins.length} عملة من "${sheetName}" بنجاح`);
-
-      render();
-      fetchPrices();
-    } catch(err){
-      setStatus('err','❌ '+err.message);
-    }
-  };
-  reader.readAsArrayBuffer(file);
-}
 
 // ── FETCH PRICES (Binance) ────────────────────────────────────────
 function startPriceAutoRefresh(){
