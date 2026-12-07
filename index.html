@@ -426,6 +426,33 @@ button,input,select{touch-action:manipulation}
   .hdr{padding-top:calc(12px + env(safe-area-inset-top))}
 }
 
+
+/* Header notification bell */
+#ghAccountBox{position:relative}
+#ghNotificationBell{position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-width:34px;padding:0;border:1px solid var(--bor);border-radius:9px;background:var(--sur2);color:var(--txt);cursor:pointer;font-size:17px}
+#ghNotificationBell:hover{border-color:var(--c);background:rgba(0,212,255,.08)}
+#ghNotificationBell .gh-bell-count{position:absolute;top:-6px;left:-6px;min-width:17px;height:17px;padding:0 4px;border-radius:20px;background:var(--r);color:#fff;font:700 10px/17px 'JetBrains Mono',monospace;text-align:center;border:2px solid var(--sur);display:none}
+#ghNotificationBell .gh-bell-count.show{display:block}
+#ghNotificationPanel{position:absolute;top:calc(100% + 9px);right:0;width:min(370px,calc(100vw - 24px));max-height:min(70vh,520px);overflow:hidden;display:none;flex-direction:column;background:var(--sur);border:1px solid var(--bor);border-radius:13px;box-shadow:0 14px 40px rgba(0,0,0,.28);z-index:1200;text-align:right}
+#ghNotificationPanel.open{display:flex}
+.gh-notif-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;border-bottom:1px solid var(--bor)}
+.gh-notif-title{font-size:13px;font-weight:700;color:var(--txt)}
+.gh-notif-count{font-size:10px;color:var(--mut);margin-top:3px}
+.gh-notif-actions,.gh-notif-item-actions{display:flex;gap:6px;flex-wrap:wrap}
+.gh-notif-actions button,.gh-notif-item-actions button{border:1px solid var(--bor);background:var(--sur2);color:var(--mut);border-radius:6px;padding:5px 7px;font:500 10px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
+.gh-notif-actions button:hover,.gh-notif-item-actions button:hover{border-color:var(--c);color:var(--c)}
+.gh-notif-list{overflow-y:auto;overscroll-behavior:contain}
+.gh-notif-item{padding:11px 12px;border-bottom:1px solid var(--bor);display:flex;gap:9px;align-items:flex-start}
+.gh-notif-item.unread{background:rgba(77,159,255,.07)}
+.gh-notif-dot{width:7px;height:7px;border-radius:50%;background:var(--c);flex:0 0 7px;margin-top:7px}
+.gh-notif-item.read .gh-notif-dot{background:var(--mut);opacity:.35}
+.gh-notif-body{min-width:0;flex:1}
+.gh-notif-line{font-size:11px;line-height:1.65;color:var(--txt);overflow-wrap:anywhere}
+.gh-notif-meta{font-size:10px;color:var(--mut);margin-top:3px}
+.gh-notif-item-actions{margin-top:7px}
+.gh-notif-empty{padding:26px 12px;text-align:center;color:var(--mut);font-size:12px}
+@media(max-width:768px){#ghNotificationPanel{position:fixed;top:calc(env(safe-area-inset-top) + 62px);right:12px;left:12px;width:auto;max-height:70vh}.gh-notif-head{align-items:flex-start;flex-direction:column}}
+
 </style>
 </head>
 <body>
