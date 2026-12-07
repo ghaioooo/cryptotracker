@@ -538,6 +538,12 @@
     publishCurrencyPreferences();
   }
 
+  function refreshIqdReportIfActive() {
+    const activeTab = document.querySelector('.report-tab.active');
+    if (activeTab?.getAttribute('onclick') === "showReport('iqd')" &&
+        typeof window.generateIqdReport === 'function') window.generateIqdReport();
+  }
+
   async function saveUsdIqdRate() {
     if (!activeUserId) return;
     const input = document.getElementById('usdIqdRateInput');
@@ -547,12 +553,16 @@
       if (message) message.textContent = 'أدخل سعر صرف صحيحاً أكبر من صفر.';
       return;
     }
+    const previousRate = currencyPreferences.usdIqdRate;
     try {
       currencyPreferences.usdIqdRate = rate;
       await persistUserPreferences();
       if (message) message.textContent = 'تم حفظ سعر الصرف: 1 USD = ' + rate.toLocaleString('en-US') + ' IQD';
-      if (typeof window.generateIqdReport === 'function') window.generateIqdReport();
+      refreshIqdReportIfActive();
     } catch (error) {
+      currencyPreferences.usdIqdRate = previousRate;
+      if (input) input.value = previousRate || '';
+      publishCurrencyPreferences();
       if (message) message.textContent = 'تعذّر حفظ سعر الصرف: ' + error.message;
     }
   }
@@ -569,7 +579,7 @@
       if (message) message.textContent = currencyPreferences.showIqd
         ? 'تم تفعيل عرض القيم بالدينار.'
         : 'تم إخفاء القيم بالدينار. تبقى جميع الحسابات بالدولار كما هي.';
-      if (typeof window.generateIqdReport === 'function') window.generateIqdReport();
+      refreshIqdReportIfActive();
     } catch (error) {
       currencyPreferences.showIqd = previous;
       const toggle = document.getElementById('showIqdToggle');
