@@ -40,6 +40,25 @@ html.light-mode .hdr{background:rgba(248,249,250,0.95);}
 .hdr-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:10px}
 .brand h1{font-size:18px;font-weight:700;background:linear-gradient(90deg,#00d4ff,#4d9fff,#9d6fff);
   background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+/* Subtle CryptoTracker brand reveal and light sweep */
+.brand h1{
+  background-size:220% 100%;
+  background-position:0% 50%;
+  animation:brandReveal .8s cubic-bezier(.2,.75,.25,1) both,
+            brandShimmer 5.5s ease-in-out 1s infinite;
+  filter:drop-shadow(0 0 7px rgba(0,212,255,.16));
+}
+@keyframes brandReveal{
+  from{opacity:0;transform:translateY(5px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes brandShimmer{
+  0%,100%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+}
+@media(prefers-reduced-motion:reduce){
+  .brand h1{animation:none;background-position:50% 50%;filter:none}
+}
 .brand p{color:var(--mut);font-size:10px;margin-top:1px}
 .btn-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .btn{display:flex;align-items:center;gap:7px;border-radius:9px;padding:8px 16px;cursor:pointer;
