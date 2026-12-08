@@ -244,8 +244,9 @@ html.light-mode .chart-card{background:rgba(255,255,255,0.8);box-shadow:0 4px 12
 .section-accordion{margin:12px 24px;border:1px solid var(--bor);border-radius:11px;background:var(--sur);overflow:hidden}
 .section-accordion>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer;user-select:none;font-size:13px;font-weight:700;color:var(--txt);background:var(--sur2);transition:background .2s}
 .section-accordion>summary::-webkit-details-marker{display:none}
-.section-accordion>summary::after{content:'＋';margin-right:auto;color:var(--c);font-size:18px;font-weight:400}
-.section-accordion[open]>summary::after{content:'−'}
+.section-accordion>summary::after{content:'';flex:0 0 8px;width:8px;height:8px;margin-right:auto;margin-left:4px;border-right:2px solid var(--c);border-bottom:2px solid var(--c);transform:rotate(45deg) translateY(-2px);transform-origin:center;transition:transform .22s ease;opacity:.9}
+.section-accordion[open]>summary::after{transform:rotate(225deg) translate(-1px,-1px)}
+@media(prefers-reduced-motion:reduce){.section-accordion>summary::after{transition:none}}
 .section-accordion>summary:hover{background:rgba(77,159,255,.08)}
 .accordion-content{padding:14px 16px}
 .section-accordion .adv-stats-section,.section-accordion .charts-section,.section-accordion .reports-section,.section-accordion .alerts-section{margin:0;padding:0;border:0;border-radius:0;background:transparent}
