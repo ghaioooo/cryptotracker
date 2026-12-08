@@ -77,17 +77,18 @@ html.light-mode .btn-file{background:rgba(124,58,237,0.08)}
 html.light-mode .btn-file:hover{background:rgba(124,58,237,0.15)}
 .btn-price{background:rgba(0,229,160,0.1);border:1px solid rgba(0,229,160,0.3);color:var(--g)}
 .btn-price{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-width:34px;max-width:34px;padding:0;margin:0;gap:0;border-radius:9px;flex:0 0 34px;box-sizing:border-box;line-height:1}
-#priceIco{font-size:17px;line-height:1}
+#priceIco{display:inline-flex;align-items:center;justify-content:center;line-height:1}
+#priceIco svg,.theme-icon svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .btn-price:hover{background:rgba(0,229,160,0.18)}
 html.light-mode .btn-price{background:rgba(0,157,92,0.08)}
 html.light-mode .btn-price:hover{background:rgba(0,157,92,0.15)}
 .btn:disabled{opacity:0.45;pointer-events:none}
 .btn-theme{background:rgba(157,111,255,0.12);border:1px solid rgba(157,111,255,0.35);color:var(--p);display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-width:34px;max-width:34px;padding:0;margin:0;border-radius:9px;flex:0 0 34px;box-sizing:border-box;line-height:1}
 .btn-theme:hover{background:rgba(157,111,255,0.22)}
-.theme-icon{font-size:15px;line-height:1}
+.theme-icon{display:inline-flex;align-items:center;justify-content:center;line-height:1}
 #ghAccountBox{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
 #ghAccountActions{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;flex-wrap:nowrap}
-#ghAccountActions .btn-theme{flex:0 0 34px;width:34px;height:34px;min-width:34px;max-width:34px;padding:0}
+#ghAccountActions .btn-theme,#ghAccountActions .btn-price,#ghNotificationBell{flex:0 0 34px;width:34px;height:34px;min-width:34px;max-width:34px;padding:0}
 #ghAccountActions #ghSignOut{flex:0 0 auto;padding:8px 12px;white-space:nowrap}
 .spin{display:inline-block;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -597,10 +598,10 @@ html.light-mode .col-item:hover,html.light-mode .coin-item:hover{
     </div>
     <div class="btn-row">
       <button class="btn btn-price" id="priceBtn" onclick="fetchPrices()" disabled title="تحديث الأسعار" aria-label="تحديث الأسعار">
-        <span id="priceIco">🔄</span>
+        <span id="priceIco"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 7v5h-5"></path><path d="M19 12a7 7 0 1 1-2.05-4.95L20 12"></path></svg></span>
       </button>
       <button class="btn btn-theme" id="themeBtn" type="button" onclick="toggleTheme()" title="تبديل الوضع النهاري/الليلي" aria-label="تبديل الوضع النهاري/الليلي">
-        <span class="theme-icon" id="themeIcon">🌙</span>
+        <span class="theme-icon" id="themeIcon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"></path></svg></span>
       </button>
     </div>
   </div>
@@ -1069,7 +1070,7 @@ async function fetchPrices(){
   priceFetchInProgress=true;
   const btn=document.getElementById('priceBtn');
   const ico=document.getElementById('priceIco');
-  btn.disabled=true; ico.className='spin'; ico.textContent='🔄';
+  btn.disabled=true; ico.className='spin'; ico.innerHTML="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M20 7v5h-5\"></path><path d=\"M19 12a7 7 0 1 1-2.05-4.95L20 12\"></path></svg>";
   setStatus('wait','📡 جاري جلب الأسعار من Binance...');
   try{
     const selectedFeatured=String(window.cryptoTrackerPreferences?.featuredCoinSymbol||"BTC").toUpperCase();
@@ -1079,7 +1080,7 @@ async function fetchPrices(){
       pricesLoaded=true;
       setStatus('ok','لا توجد عملات تحتاج أسعاراً حية؛ تم تقييم USDT بسعر 1.00');
       render();
-      btn.disabled=false; ico.className=''; ico.textContent='🔄';
+      btn.disabled=false; ico.className=''; ico.innerHTML="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M20 7v5h-5\"></path><path d=\"M19 12a7 7 0 1 1-2.05-4.95L20 12\"></path></svg>";
       priceFetchInProgress=false;
       startPriceAutoRefresh();
       return;
@@ -1315,6 +1316,12 @@ function sf(f,btn){
 }
 
 // ── THEME TOGGLE ──────────────────────────────────────────────────
+function setThemeIcon(isLight){
+  const icon=document.getElementById('themeIcon');
+  if(icon) icon.innerHTML="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z\"></path></svg>";
+  if(icon && isLight) icon.innerHTML="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><circle cx=\"12\" cy=\"12\" r=\"4\"></circle><path d=\"M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42\"></path></svg>";
+}
+
 function toggleTheme(){
   const html=document.documentElement;
   const isLight=html.classList.contains('light-mode');
@@ -1322,11 +1329,11 @@ function toggleTheme(){
   if(isLight){
     html.classList.remove('light-mode');
     localStorage.setItem('theme','dark');
-    document.getElementById('themeIcon').textContent='🌙';
+    setThemeIcon(false);
   }else{
     html.classList.add('light-mode');
     localStorage.setItem('theme','light');
-    document.getElementById('themeIcon').textContent='☀️';
+    setThemeIcon(true);
   }
 }
 
@@ -1495,7 +1502,7 @@ document.addEventListener('DOMContentLoaded',function(){
   const savedTheme=localStorage.getItem('theme')||'dark';
   if(savedTheme==='light'){
     document.documentElement.classList.add('light-mode');
-    document.getElementById('themeIcon').textContent='☀️';
+    setThemeIcon(true);
 
   }
 });
