@@ -66,7 +66,7 @@ html.light-mode .hdr{background:rgba(248,249,250,0.95);}
 @media(max-width:600px){
   .hdr-row{flex-direction:column;justify-content:center;gap:10px}
   .brand{position:static;left:auto;top:auto;transform:none;width:100%;white-space:normal;text-align:center}
-  .btn-row{justify-content:center;width:100%}
+  .btn-row{justify-content:center;align-items:center;width:100%;min-width:0}
 }
 .btn-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .btn{display:flex;align-items:center;gap:7px;border-radius:9px;padding:8px 16px;cursor:pointer;
@@ -76,18 +76,18 @@ html.light-mode .hdr{background:rgba(248,249,250,0.95);}
 html.light-mode .btn-file{background:rgba(124,58,237,0.08)}
 html.light-mode .btn-file:hover{background:rgba(124,58,237,0.15)}
 .btn-price{background:rgba(0,229,160,0.1);border:1px solid rgba(0,229,160,0.3);color:var(--g)}
-.btn-price{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-width:34px;padding:0;gap:0;border-radius:9px;flex:0 0 34px;box-sizing:border-box}
+.btn-price{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-width:34px;max-width:34px;padding:0;margin:0;gap:0;border-radius:9px;flex:0 0 34px;box-sizing:border-box;line-height:1}
 #priceIco{font-size:17px;line-height:1}
 .btn-price:hover{background:rgba(0,229,160,0.18)}
 html.light-mode .btn-price{background:rgba(0,157,92,0.08)}
 html.light-mode .btn-price:hover{background:rgba(0,157,92,0.15)}
 .btn:disabled{opacity:0.45;pointer-events:none}
-.btn-theme{background:rgba(157,111,255,0.12);border:1px solid rgba(157,111,255,0.35);color:var(--p);display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;min-width:32px;padding:0;border-radius:8px;flex:0 0 32px;box-sizing:border-box}
+.btn-theme{background:rgba(157,111,255,0.12);border:1px solid rgba(157,111,255,0.35);color:var(--p);display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-width:34px;max-width:34px;padding:0;margin:0;border-radius:9px;flex:0 0 34px;box-sizing:border-box;line-height:1}
 .btn-theme:hover{background:rgba(157,111,255,0.22)}
 .theme-icon{font-size:15px;line-height:1}
 #ghAccountBox{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
-#ghAccountActions{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
-#ghAccountActions .btn-theme{flex:0 0 32px;width:32px;height:32px;min-width:32px;padding:0}
+#ghAccountActions{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;flex-wrap:nowrap}
+#ghAccountActions .btn-theme{flex:0 0 34px;width:34px;height:34px;min-width:34px;max-width:34px;padding:0}
 #ghAccountActions #ghSignOut{flex:0 0 auto;padding:8px 12px;white-space:nowrap}
 .spin{display:inline-block;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
