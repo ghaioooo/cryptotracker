@@ -94,7 +94,9 @@
     const actions = document.createElement('div');
     actions.id = 'ghAccountActions';
 
+    const priceButton = document.getElementById('priceBtn');
     const themeButton = document.getElementById('themeBtn');
+    if (priceButton) actions.append(priceButton);
     if (themeButton) actions.append(themeButton);
 
     const bell = document.createElement('button');
