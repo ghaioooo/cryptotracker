@@ -76,6 +76,8 @@ html.light-mode .hdr{background:rgba(248,249,250,0.95);}
 html.light-mode .btn-file{background:rgba(124,58,237,0.08)}
 html.light-mode .btn-file:hover{background:rgba(124,58,237,0.15)}
 .btn-price{background:rgba(0,229,160,0.1);border:1px solid rgba(0,229,160,0.3);color:var(--g)}
+.btn-price{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-width:34px;padding:0;gap:0;border-radius:9px;flex:0 0 34px;box-sizing:border-box}
+#priceIco{font-size:17px;line-height:1}
 .btn-price:hover{background:rgba(0,229,160,0.18)}
 html.light-mode .btn-price{background:rgba(0,157,92,0.08)}
 html.light-mode .btn-price:hover{background:rgba(0,157,92,0.15)}
@@ -594,8 +596,8 @@ html.light-mode .col-item:hover,html.light-mode .coin-item:hover{
       <p id="srcLabel">محفظتك محفوظة في Supabase · أسعار حية من Binance</p>
     </div>
     <div class="btn-row">
-      <button class="btn btn-price" id="priceBtn" onclick="fetchPrices()" disabled>
-        <span id="priceIco">🔄</span> تحديث الأسعار
+      <button class="btn btn-price" id="priceBtn" onclick="fetchPrices()" disabled title="تحديث الأسعار" aria-label="تحديث الأسعار">
+        <span id="priceIco">🔄</span>
       </button>
       <button class="btn btn-theme" id="themeBtn" type="button" onclick="toggleTheme()" title="تبديل الوضع النهاري/الليلي" aria-label="تبديل الوضع النهاري/الليلي">
         <span class="theme-icon" id="themeIcon">🌙</span>
