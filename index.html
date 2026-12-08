@@ -65,7 +65,7 @@ html.light-mode .btn-price:hover{background:rgba(0,157,92,0.15)}
 .upd{font-size:10px;color:var(--mut)}
 .upd span{color:var(--c);font-family:'JetBrains Mono',monospace}
 
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;padding:16px 24px;border-bottom:1px solid var(--bor);background:var(--sur)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));align-items:start;gap:12px;padding:16px 24px;border-bottom:1px solid var(--bor);background:var(--sur)}
 html.light-mode .stats{background:rgba(255,255,255,0.6)}
 .stat{min-width:0;background:var(--sur2);border:1px solid var(--bor);border-radius:10px;padding:14px;transition:border-color .2s,box-shadow .2s}.stat:hover{border-color:var(--c);box-shadow:0 4px 12px rgba(0,212,255,.08)}
 html.light-mode .stat{background:rgba(240,243,248,0.8)}
@@ -532,7 +532,7 @@ html.light-mode .col-item:hover,html.light-mode .coin-item:hover{
 @media(max-width:768px){
   :root{--card-radius:11px;--card-gap:9px}
   .stats{gap:9px;padding:12px}
-  .stat{min-height:104px;padding:11px}
+  .stat{min-height:0;padding:11px}
   .adv-stats-grid{gap:9px}
   .adv-stat-card{min-height:88px;padding:11px}
   .charts-grid{gap:10px}
@@ -546,7 +546,7 @@ html.light-mode .col-item:hover,html.light-mode .coin-item:hover{
 }
 @media(max-width:420px){
   .stats{gap:8px;padding:10px}
-  .stat{min-height:100px;padding:10px}
+  .stat{min-height:0;padding:10px}
   .stat-v{font-size:13px}
   .adv-stats-grid{gap:8px}
   .adv-stat-card{min-height:84px;padding:9px}
