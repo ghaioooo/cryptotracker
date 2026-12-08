@@ -749,8 +749,8 @@ html.light-mode .col-item:hover,html.light-mode .coin-item:hover{
   <div style="overflow-x:auto"><table style="min-width:850px;width:100%"><thead><tr><th>التاريخ</th><th>النوع</th><th>العملة</th><th>السعر</th><th>الكمية</th><th>الإجمالي</th><th>الرسوم</th><th>ملاحظات</th><th>الإجراءات</th></tr></thead><tbody id="transactionsBody"><tr><td colspan="8">تحميل الصفقات...</td></tr></tbody></table></div>
 </section>
 </details>
-<details class="section-accordion portfolio-tools-accordion" id="portfolioToolsAccordion" open>
-  <summary>🪙 العملات والمحفظة</summary>
+<details class="section-accordion portfolio-tools-accordion" id="portfolioToolsAccordion">
+  <summary>🧰 أدوات المحفظة</summary>
   <div class="accordion-content">
 <div class="ctrl portfolio-controls">
   <div class="coin-toggle-wrap">
@@ -775,9 +775,9 @@ html.light-mode .col-item:hover,html.light-mode .coin-item:hover{
   </div>
   <div class="sector-filter-row"><span class="filter-caption">تصفية حسب القطاع</span><div id="sectorFilters"></div></div>
 </div>
-  <div class="twrap"><table><colgroup id="colgroup"><col data-col="0"><col data-col="1"><col data-col="2"><col data-col="3"><col data-col="4"><col data-col="5"><col data-col="6"><col data-col="7"><col data-col="8"><col data-col="9"><col data-col="10"></colgroup><thead><tr><th data-col="0" onclick="srt(0)">العملة</th><th data-col="1" onclick="srt(1)">الكمية</th><th data-col="2" onclick="srt(2)">الاستثمار</th><th data-col="3" onclick="srt(3)">متوسط الشراء</th><th data-col="4" onclick="srt(4)">السعر الحالي</th><th data-col="5" onclick="srt(5)">القيمة الحالية</th><th data-col="6" onclick="srt(6)">الربح/الخسارة</th><th data-col="7" onclick="srt(7)">نسبة الربح %</th><th data-col="8" onclick="srt(8)">التغيير 24h</th><th data-col="9" onclick="srt(9)">التوزيع الحالي</th><th data-col="10" onclick="srt(10)">القطاع</th></tr></thead><tbody id="tbody"><tr class="sk"><td colspan="11">جاري تحميل المحفظة...</td></tr></tbody><tfoot id="tfoot"></tfoot></table></div>
   </div>
 </details>
+<div class="twrap"><table><colgroup id="colgroup"><col data-col="0"><col data-col="1"><col data-col="2"><col data-col="3"><col data-col="4"><col data-col="5"><col data-col="6"><col data-col="7"><col data-col="8"><col data-col="9"><col data-col="10"></colgroup><thead><tr><th data-col="0" onclick="srt(0)">العملة</th><th data-col="1" onclick="srt(1)">الكمية</th><th data-col="2" onclick="srt(2)">الاستثمار</th><th data-col="3" onclick="srt(3)">متوسط الشراء</th><th data-col="4" onclick="srt(4)">السعر الحالي</th><th data-col="5" onclick="srt(5)">القيمة الحالية</th><th data-col="6" onclick="srt(6)">الربح/الخسارة</th><th data-col="7" onclick="srt(7)">نسبة الربح %</th><th data-col="8" onclick="srt(8)">التغيير 24h</th><th data-col="9" onclick="srt(9)">التوزيع الحالي</th><th data-col="10" onclick="srt(10)">القطاع</th></tr></thead><tbody id="tbody"><tr class="sk"><td colspan="11">جاري تحميل المحفظة...</td></tr></tbody><tfoot id="tfoot"></tfoot></table></div>
 <!-- CHARTS ACCORDION -->
 <details class="section-accordion" id="chartsAccordion">
   <summary>📊 الرسوم البيانية التحليلية</summary>
@@ -978,16 +978,6 @@ window.addEventListener('scroll',repositionOpenPortfolioDropdowns,true);
 function setStatus(type,msg){
   document.getElementById('statusDot').className='dot '+(type==='ok'?'dok':type==='err'?'derr':'dwait');
   document.getElementById('statusTxt').textContent=msg;
-}
-
-// Restore and persist the currencies section's expanded/collapsed state.
-const portfolioSection=document.getElementById('portfolioToolsAccordion');
-if(portfolioSection){
-  const savedPortfolioState=localStorage.getItem('cryptotracker:portfolio-section-open');
-  if(savedPortfolioState!==null) portfolioSection.open=savedPortfolioState==='1';
-  portfolioSection.addEventListener('toggle',()=>{
-    localStorage.setItem('cryptotracker:portfolio-section-open',portfolioSection.open?'1':'0');
-  });
 }
 
 // Restore saved coin visibility preferences.
