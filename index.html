@@ -60,6 +60,14 @@ html.light-mode .hdr{background:rgba(248,249,250,0.95);}
   .brand h1{animation:none;background-position:50% 50%;filter:none}
 }
 .brand p{color:var(--mut);font-size:10px;margin-top:1px}
+/* Center the brand independently of the header action buttons */
+.hdr-row{position:relative}
+.brand{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;white-space:nowrap}
+@media(max-width:600px){
+  .hdr-row{flex-direction:column;justify-content:center;gap:10px}
+  .brand{position:static;left:auto;top:auto;transform:none;width:100%;white-space:normal;text-align:center}
+  .btn-row{justify-content:center;width:100%}
+}
 .btn-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .btn{display:flex;align-items:center;gap:7px;border-radius:9px;padding:8px 16px;cursor:pointer;
   font-size:12px;font-weight:600;font-family:'IBM Plex Sans Arabic',sans-serif;transition:all .2s;border:none}
