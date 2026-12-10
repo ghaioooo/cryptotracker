@@ -97,7 +97,7 @@
       forgot.disabled = true;
       errorBox.textContent = '';
       try {
-        const redirectTo = location.origin + location.pathname;
+        const redirectTo = location.origin + location.pathname + '?auth=recovery';
         const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo });
         if (error) throw error;
         errorBox.style.color = '#54d6a0';
@@ -996,52 +996,49 @@
     }
   }
 
+  function showRecoveryForm(user) {
+    const card = document.querySelector('#ghAuthGate .auth-card');
+    if (!card) return;
+    card.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:26px"><span style="display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#6ce7ff,#8d9bff);color:#061018;font:800 20px 'JetBrains Mono',monospace">₿</span><span style="font:700 17px 'JetBrains Mono',monospace">CryptoTracker</span></div>
+      <h2>تعيين كلمة مرور جديدة</h2>
+      <p>اختر كلمة مرور جديدة وآمنة لحسابك.</p>
+      <label for="ghRecoveryPassword">كلمة المرور الجديدة</label>
+      <input id="ghRecoveryPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="8 أحرف على الأقل">
+      <button class="auth-submit" id="ghRecoverySubmit" type="submit">حفظ كلمة المرور</button>
+      <div id="ghRecoveryError" role="alert" aria-live="polite"></div>`;
+    card.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const submit = document.getElementById('ghRecoverySubmit');
+      const message = document.getElementById('ghRecoveryError');
+      const password = document.getElementById('ghRecoveryPassword').value;
+      if (password.length < 8) { message.textContent = 'يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.'; return; }
+      submit.disabled = true;
+      submit.textContent = 'جارٍ تحديث كلمة المرور...';
+      const { data, error } = await db.auth.updateUser({ password });
+      if (error) { message.textContent = 'تعذّر تحديث كلمة المرور: ' + error.message; submit.disabled = false; submit.textContent = 'حفظ كلمة المرور'; return; }
+      card.classList.add('auth-success-state');
+      submit.textContent = 'تم تحديث كلمة المرور ✓';
+      setTimeout(() => { history.replaceState({}, document.title, location.pathname); enterApp(data.user || user); }, 650);
+    });
+  }
+
   async function boot() {
     bindCoinAutocomplete();
     bindThousandsFormatting();
     bindTransactionPreview();
     addAuthStyles();
     restoreTransactionDateFilter();
+    const recoveryMode = new URLSearchParams(location.search).get('auth') === 'recovery';
     showAuthGate();
-    db.auth.onAuthStateChange((event, session) => {
-      if (event !== 'PASSWORD_RECOVERY' || !session?.user) return;
-      setTimeout(() => {
-        const card = document.querySelector('#ghAuthGate .auth-card');
-        if (!card) return;
-        card.innerHTML = `
-          <h2>تعيين كلمة مرور جديدة</h2>
-          <p>اختر كلمة مرور جديدة وآمنة لحساب CryptoTracker.</p>
-          <label for="ghRecoveryPassword">كلمة المرور الجديدة</label>
-          <input id="ghRecoveryPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="8 أحرف على الأقل">
-          <button class="auth-submit" id="ghRecoverySubmit" type="submit">حفظ كلمة المرور</button>
-          <div id="ghRecoveryError" role="alert" aria-live="polite"></div>`;
-        card.addEventListener('submit', async (submitEvent) => {
-          submitEvent.preventDefault();
-          const submit = document.getElementById('ghRecoverySubmit');
-          const message = document.getElementById('ghRecoveryError');
-          const password = document.getElementById('ghRecoveryPassword').value;
-          if (password.length < 8) { message.textContent = 'يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.'; return; }
-          submit.disabled = true;
-          submit.textContent = 'جارٍ تحديث كلمة المرور...';
-          const { data: updated, error: updateError } = await db.auth.updateUser({ password });
-          if (updateError) {
-            message.textContent = 'تعذّر تحديث كلمة المرور: ' + updateError.message;
-            submit.disabled = false;
-            submit.textContent = 'حفظ كلمة المرور';
-            return;
-          }
-          card.classList.add('auth-success-state');
-          submit.textContent = 'تم تحديث كلمة المرور ✓';
-          setTimeout(() => enterApp(updated.user || session.user), 650);
-        });
-      }, 0);
-    });
     const { data, error } = await db.auth.getSession();
     if (error) {
       document.getElementById('ghAuthError').textContent = error.message;
       return;
     }
-    if (data.session?.user) await enterApp(data.session.user);
+    if (recoveryMode && data.session?.user) showRecoveryForm(data.session.user);
+    else if (data.session?.user) await enterApp(data.session.user);
+    else if (recoveryMode) document.getElementById('ghAuthError').textContent = 'رابط الاستعادة غير صالح أو انتهت صلاحيته. اطلب رابطاً جديداً.';
   }
 
   document.addEventListener('DOMContentLoaded', boot);
