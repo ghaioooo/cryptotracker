@@ -1003,6 +1003,22 @@
     addAuthStyles();
     restoreTransactionDateFilter();
     showAuthGate();
+    db.auth.onAuthStateChange(async (event, session) => {
+      if (event !== 'PASSWORD_RECOVERY' || !session?.user) return;
+      const newPassword = prompt('أدخل كلمة المرور الجديدة (8 أحرف على الأقل):');
+      if (newPassword === null) return;
+      if (newPassword.length < 8) {
+        alert('كلمة المرور يجب أن تتكون من 8 أحرف على الأقل. أعد طلب رابط الاستعادة.');
+        return;
+      }
+      const { error: updateError } = await db.auth.updateUser({ password: newPassword });
+      if (updateError) {
+        alert('تعذّر تحديث كلمة المرور: ' + updateError.message);
+        return;
+      }
+      const { data: recoveryData } = await db.auth.getUser();
+      if (recoveryData?.user) await enterApp(recoveryData.user);
+    });
     const { data, error } = await db.auth.getSession();
     if (error) {
       document.getElementById('ghAuthError').textContent = error.message;
