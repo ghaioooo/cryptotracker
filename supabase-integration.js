@@ -42,6 +42,7 @@
       html.light-mode #ghAuthGate .auth-card{background:#fff;color:#1a1f36;border-color:#d4dce6}
       html.light-mode #ghAuthGate input{background:#f8fafc;color:#1a1f36;border-color:#d4dce6}
     `;
+    style.textContent += "#ghAuthGate{background:radial-gradient(ellipse 55% 42% at 12% 8%,rgba(0,212,255,.13),transparent 72%),radial-gradient(ellipse 48% 40% at 88% 92%,rgba(125,91,255,.13),transparent 72%),#05070b;backdrop-filter:blur(18px)}#ghAuthGate .auth-card{width:min(440px,100%);padding:34px 32px 28px;background:linear-gradient(145deg,rgba(19,22,30,.98),rgba(12,14,20,.99));border:1px solid rgba(255,255,255,.1);border-radius:24px;box-shadow:0 28px 90px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.04);animation:ghAuthEnter .5s cubic-bezier(.2,.8,.2,1) both}@keyframes ghAuthEnter{from{opacity:0;transform:translateY(15px) scale(.985)}to{opacity:1;transform:none}}#ghAuthGate h2{font-size:25px;text-align:center;letter-spacing:-.5px;color:#f7f8fc;margin-bottom:8px}#ghAuthGate p{font-size:13px;text-align:center;color:#8993a5;line-height:1.8;margin-bottom:26px}#ghAuthGate label{font-size:12px;font-weight:600;color:#c5ccda;margin:14px 0 8px}#ghAuthGate input{height:49px;padding:0 14px;border-radius:11px;border:1px solid #2a303c;background:rgba(6,8,13,.8);color:#f5f7fb;transition:border-color .2s,box-shadow .2s}#ghAuthGate input:focus{border-color:#8795ff;box-shadow:0 0 0 3px rgba(123,140,255,.13)}#ghAuthGate .auth-input-wrap{position:relative}#ghAuthGate .auth-input-wrap input{padding-left:48px;direction:ltr;text-align:left;letter-spacing:2px}#ghAuthGate .auth-eye{position:absolute;left:7px;top:50%;transform:translateY(-50%);width:35px;height:35px;margin:0;padding:0;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:#8e98aa;cursor:pointer}#ghAuthGate .auth-eye svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#ghAuthGate .auth-meta{display:flex;justify-content:flex-end;margin-top:10px}#ghAuthGate .auth-link{width:auto;margin:0;padding:0;background:none;color:#a6b1ff;font:600 12px 'IBM Plex Sans Arabic',sans-serif;text-decoration:none}#ghAuthGate .auth-submit{height:50px;margin-top:23px;border-radius:11px;background:#f5f6f8;color:#10131a;font-weight:700;box-shadow:0 7px 24px rgba(255,255,255,.08);transition:transform .18s,box-shadow .18s}#ghAuthGate .auth-submit:hover{transform:translateY(-1px);background:#fff;box-shadow:0 10px 28px rgba(255,255,255,.13)}#ghAuthGate .auth-divider{display:flex;align-items:center;gap:13px;margin:20px 0;color:#687184;font-size:11px}#ghAuthGate .auth-divider:before,#ghAuthGate .auth-divider:after{content:'';height:1px;flex:1;background:#252b36}#ghAuthGate .auth-secondary{height:46px;margin-top:0;border:1px solid #303744;border-radius:11px;background:rgba(255,255,255,.025);color:#dce1eb;font-size:12px}#ghAuthGate .auth-secondary:hover{background:rgba(255,255,255,.065);border-color:#505a6b}#ghAuthGate .auth-error-state{animation:ghAuthShake .38s ease}@keyframes ghAuthShake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}#ghAuthGate .auth-success-state{border-color:rgba(58,211,145,.7)!important;box-shadow:0 0 0 3px rgba(58,211,145,.08),0 28px 90px rgba(0,0,0,.58)!important}#ghAuthGate .auth-foot{font-size:10px;color:#657084;margin-top:20px;text-align:center}html.light-mode #ghAuthGate .auth-card{background:rgba(255,255,255,.97);color:#171b25;border-color:#e2e6ee;box-shadow:0 28px 80px rgba(20,30,55,.14)}html.light-mode #ghAuthGate h2{color:#171b25}html.light-mode #ghAuthGate p{color:#737d8f}html.light-mode #ghAuthGate label{color:#343d4d}html.light-mode #ghAuthGate input{background:#f8f9fc;color:#171b25;border-color:#dce1ea}html.light-mode #ghAuthGate .auth-secondary{background:#fff;color:#30394a;border-color:#dce1ea}@media(max-width:480px){#ghAuthGate{padding:14px}#ghAuthGate .auth-card{padding:27px 21px 23px;border-radius:20px}}@media(prefers-reduced-motion:reduce){#ghAuthGate .auth-card{animation:none}#ghAuthGate .auth-error-state{animation:none}}";
     document.head.appendChild(style);
   }
 
@@ -51,22 +52,85 @@
     authGate.id = 'ghAuthGate';
     authGate.innerHTML = `
       <form class="auth-card" id="ghLoginForm">
-        <h2>GH Portfolio</h2>
-        <p>سجّل الدخول للوصول إلى محفظتك وصفقاتك المحفوظة بأمان في Supabase.</p>
+        <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:26px">
+          <span style="display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#6ce7ff,#8d9bff);color:#061018;font:800 20px 'JetBrains Mono',monospace">₿</span>
+          <span style="font:700 17px 'JetBrains Mono',monospace;letter-spacing:-.7px;color:inherit">CryptoTracker</span>
+        </div>
+        <h2>مرحباً بعودتك</h2>
+        <p>سجّل الدخول لمتابعة محفظتك واستثماراتك بأمان.</p>
         <label for="ghLoginEmail">البريد الإلكتروني</label>
-        <input id="ghLoginEmail" type="email" autocomplete="username" required placeholder="name@example.com">
+        <input id="ghLoginEmail" type="email" autocomplete="username" required placeholder="name@example.com" dir="ltr">
         <label for="ghLoginPassword">كلمة المرور</label>
-        <input id="ghLoginPassword" type="password" autocomplete="current-password" required placeholder="••••••••">
-        <button id="ghLoginButton" type="submit">تسجيل الدخول</button>
-        <div id="ghAuthError" role="alert"></div>
+        <div class="auth-input-wrap">
+          <input id="ghLoginPassword" type="password" autocomplete="current-password" required placeholder="••••••••">
+          <button class="auth-eye" id="ghTogglePassword" type="button" aria-label="إظهار كلمة المرور">
+            <svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div class="auth-meta"><button class="auth-link" id="ghForgotPassword" type="button">نسيت كلمة المرور؟</button></div>
+        <button class="auth-submit" id="ghLoginButton" type="submit">تسجيل الدخول</button>
+        <div class="auth-divider">أو</div>
+        <button class="auth-secondary" id="ghEmailLink" type="button">إرسال رابط تسجيل الدخول إلى البريد</button>
+        <div id="ghAuthError" role="alert" aria-live="polite"></div>
         <div class="auth-foot">التسجيل العام مغلق. الدخول للحسابات المصرّح بها فقط.</div>
       </form>`;
     document.body.appendChild(authGate);
 
-    document.getElementById('ghLoginForm').addEventListener('submit', async (event) => {
+    const form = document.getElementById('ghLoginForm');
+    const passwordInput = document.getElementById('ghLoginPassword');
+    const errorBox = document.getElementById('ghAuthError');
+    const loginButton = document.getElementById('ghLoginButton');
+
+    document.getElementById('ghTogglePassword').addEventListener('click', () => {
+      const show = passwordInput.type === 'password';
+      passwordInput.type = show ? 'text' : 'password';
+      document.getElementById('ghTogglePassword').setAttribute('aria-label', show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور');
+      document.getElementById('ghTogglePassword').innerHTML = show
+        ? '<svg viewBox="0 0 24 24"><path d="M3 3 21 21M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.2 0 2.3-.2 3.3-.6"/></svg>'
+        : '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+    });
+
+    document.getElementById('ghForgotPassword').addEventListener('click', async () => {
+      const email = document.getElementById('ghLoginEmail').value.trim();
+      if (!email) { errorBox.textContent = 'أدخل بريدك الإلكتروني أولاً.'; return; }
+      const forgot = document.getElementById('ghForgotPassword');
+      forgot.disabled = true;
+      errorBox.textContent = '';
+      try {
+        const redirectTo = location.origin + location.pathname + '?auth=recovery';
+        const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo });
+        if (error) throw error;
+        errorBox.style.color = '#54d6a0';
+        errorBox.textContent = 'أرسلنا رابط استعادة كلمة المرور إلى بريدك الإلكتروني.';
+      } catch (error) {
+        errorBox.textContent = 'تعذّر إرسال رابط الاستعادة: ' + (error.message || 'حاول مجدداً');
+        forgot.disabled = false;
+      }
+    });
+
+    document.getElementById('ghEmailLink').addEventListener('click', async () => {
+      const email = document.getElementById('ghLoginEmail').value.trim();
+      if (!email) { errorBox.textContent = 'أدخل بريدك الإلكتروني أولاً.'; return; }
+      const link = document.getElementById('ghEmailLink');
+      link.disabled = true;
+      errorBox.textContent = '';
+      try {
+        const { error } = await db.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
+        if (error) throw error;
+        errorBox.style.color = '#54d6a0';
+        errorBox.textContent = 'تم إرسال رابط تسجيل الدخول. افحص بريدك الإلكتروني.';
+      } catch (error) {
+        errorBox.textContent = 'تعذّر إرسال رابط الدخول: ' + (error.message || 'حاول مجدداً');
+        link.disabled = false;
+      }
+    });
+
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
       const button = document.getElementById('ghLoginButton');
       const errorBox = document.getElementById('ghAuthError');
+      const card = document.getElementById('ghLoginForm');
+      card.classList.remove('auth-error-state','auth-success-state');
       button.disabled = true;
       button.textContent = 'جارٍ التحقق...';
       errorBox.textContent = '';
@@ -75,11 +139,15 @@
       try {
         const { data, error } = await db.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        await enterApp(data.user);
+        card.classList.add('auth-success-state');
+        button.innerHTML = 'مرحباً بعودتك ✓';
+        setTimeout(() => enterApp(data.user), 650);
       } catch (error) {
+        card.classList.add('auth-error-state');
         errorBox.textContent = 'تعذّر تسجيل الدخول: ' + (error.message || 'تحقق من الاتصال وحاول مجدداً');
         button.disabled = false;
         button.textContent = 'تسجيل الدخول';
+        setTimeout(() => card.classList.remove('auth-error-state'), 450);
       }
     });
   }
