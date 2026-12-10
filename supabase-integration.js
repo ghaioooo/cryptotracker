@@ -97,7 +97,7 @@
       forgot.disabled = true;
       errorBox.textContent = '';
       try {
-        const redirectTo = location.origin + location.pathname + '?auth=recovery';
+        const redirectTo = location.origin + location.pathname;
         const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo });
         if (error) throw error;
         errorBox.style.color = '#54d6a0';
@@ -1003,21 +1003,23 @@
     addAuthStyles();
     restoreTransactionDateFilter();
     showAuthGate();
-    db.auth.onAuthStateChange(async (event, session) => {
+    db.auth.onAuthStateChange((event, session) => {
       if (event !== 'PASSWORD_RECOVERY' || !session?.user) return;
-      const newPassword = prompt('أدخل كلمة المرور الجديدة (8 أحرف على الأقل):');
-      if (newPassword === null) return;
-      if (newPassword.length < 8) {
-        alert('كلمة المرور يجب أن تتكون من 8 أحرف على الأقل. أعد طلب رابط الاستعادة.');
-        return;
-      }
-      const { error: updateError } = await db.auth.updateUser({ password: newPassword });
-      if (updateError) {
-        alert('تعذّر تحديث كلمة المرور: ' + updateError.message);
-        return;
-      }
-      const { data: recoveryData } = await db.auth.getUser();
-      if (recoveryData?.user) await enterApp(recoveryData.user);
+      setTimeout(async () => {
+        const newPassword = prompt('أدخل كلمة المرور الجديدة (8 أحرف على الأقل):');
+        if (newPassword === null) return;
+        if (newPassword.length < 8) {
+          alert('كلمة المرور يجب أن تتكون من 8 أحرف على الأقل. أعد طلب رابط الاستعادة.');
+          return;
+        }
+        const { error: updateError } = await db.auth.updateUser({ password: newPassword });
+        if (updateError) {
+          alert('تعذّر تحديث كلمة المرور: ' + updateError.message);
+          return;
+        }
+        const { data: recoveryData } = await db.auth.getUser();
+        if (recoveryData?.user) await enterApp(recoveryData.user);
+      }, 0);
     });
     const { data, error } = await db.auth.getSession();
     if (error) {
