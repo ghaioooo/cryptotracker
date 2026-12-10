@@ -1005,20 +1005,35 @@
     showAuthGate();
     db.auth.onAuthStateChange((event, session) => {
       if (event !== 'PASSWORD_RECOVERY' || !session?.user) return;
-      setTimeout(async () => {
-        const newPassword = prompt('أدخل كلمة المرور الجديدة (8 أحرف على الأقل):');
-        if (newPassword === null) return;
-        if (newPassword.length < 8) {
-          alert('كلمة المرور يجب أن تتكون من 8 أحرف على الأقل. أعد طلب رابط الاستعادة.');
-          return;
-        }
-        const { error: updateError } = await db.auth.updateUser({ password: newPassword });
-        if (updateError) {
-          alert('تعذّر تحديث كلمة المرور: ' + updateError.message);
-          return;
-        }
-        const { data: recoveryData } = await db.auth.getUser();
-        if (recoveryData?.user) await enterApp(recoveryData.user);
+      setTimeout(() => {
+        const card = document.querySelector('#ghAuthGate .auth-card');
+        if (!card) return;
+        card.innerHTML = `
+          <h2>تعيين كلمة مرور جديدة</h2>
+          <p>اختر كلمة مرور جديدة وآمنة لحساب CryptoTracker.</p>
+          <label for="ghRecoveryPassword">كلمة المرور الجديدة</label>
+          <input id="ghRecoveryPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="8 أحرف على الأقل">
+          <button class="auth-submit" id="ghRecoverySubmit" type="submit">حفظ كلمة المرور</button>
+          <div id="ghRecoveryError" role="alert" aria-live="polite"></div>`;
+        card.addEventListener('submit', async (submitEvent) => {
+          submitEvent.preventDefault();
+          const submit = document.getElementById('ghRecoverySubmit');
+          const message = document.getElementById('ghRecoveryError');
+          const password = document.getElementById('ghRecoveryPassword').value;
+          if (password.length < 8) { message.textContent = 'يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.'; return; }
+          submit.disabled = true;
+          submit.textContent = 'جارٍ تحديث كلمة المرور...';
+          const { data: updated, error: updateError } = await db.auth.updateUser({ password });
+          if (updateError) {
+            message.textContent = 'تعذّر تحديث كلمة المرور: ' + updateError.message;
+            submit.disabled = false;
+            submit.textContent = 'حفظ كلمة المرور';
+            return;
+          }
+          card.classList.add('auth-success-state');
+          submit.textContent = 'تم تحديث كلمة المرور ✓';
+          setTimeout(() => enterApp(updated.user || session.user), 650);
+        });
       }, 0);
     });
     const { data, error } = await db.auth.getSession();
